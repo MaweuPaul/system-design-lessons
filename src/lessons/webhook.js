@@ -1,0 +1,24 @@
+const quick = [['Check and note', 40]], slow = [['Check', 20], ['Do all the work', 8000, 1]];
+const news = ['pay', 'door', 'Payment 1042 worked', 'ask'];
+
+export default {
+  id: 'webhook', name: 'Being called back', title: 'Don’t call us, we’ll call you',
+  intro: 'A bank transfer can take days. Should your shop ask every minute whether it has arrived? Better: leave your address, and let the payment company call you.',
+  max: 10000, wait: 'The payment company waits for your “OK”', foot: 'Example: the work after a payment takes 8 seconds. GitHub, for one, stops waiting after 10.',
+  nodes: {pay: ['Payment company', 'sw', 'card'], door: ['Your address for news', 'c', 'gate', 'hook'], fake: ['Someone pretending', 'nw', 'crowd', 'impostor'], q: ['Queue', 'ne', 'list'], work: ['Worker', 'e', 'rack', 'reader'], db: ['Orders', 'se', 'disk']},
+  links: [['pay', 'door'], ['fake', 'door'], ['door', 'q'], ['q', 'work'], ['work', 'db'], ['door', 'db']],
+  lab: {
+    controls: [['ms', 'The work takes', 500, 20000, 500, 8000, 'ms'], ['q', 'Write it down, work later', false]],
+    run: v => { const late = !v.q && v.ms > 9980; return {time: v.q ? quick : [['Check', 20], ['Do all the work', Math.min(v.ms, 9980), v.ms > 3000]], flow: [news, v.q ? ['door', 'q', 'For later: 1042', 'ask'] : ['door', 'db', 'Working…', 'slow'], late ? ['door', 'pay', 'Too late', 'fail'] : ['door', 'pay', 'OK', 'reply'], ...(late ? [['pay', 'door', '1042, once more', 'ask']] : [])], say: v.q ? 'The caller hears “OK” at once, however long the work takes.' : late ? 'After 10 seconds the caller hangs up and calls again later. You do the same work twice.' : 'It works, but the caller waits all this time. On a busy day you will miss the limit.'}; },
+  },
+  steps: [
+    {t: 'Are we there yet?', b: 'The shop asks the payment company every minute: has the money come? Nearly always the answer is no. That is a lot of work to learn nothing.', n: 'Asking again and again is called polling. It is fine for rare questions and few customers.', flow: [['door', 'pay', 'Has it come?', 'ask'], ['pay', 'door', 'No', 'reply'], ['door', 'pay', 'And now?', 'ask'], ['pay', 'door', 'No', 'reply']], time: []},
+    {t: 'Leave your number', b: 'Give the payment company a web address of yours. When something happens, it sends a short message there. You do nothing until the phone rings.', n: 'Such an address is called a webhook. Payment, delivery and code sites all offer it.', flow: [news, ['door', 'db', 'Mark as paid', 'ask'], ['door', 'pay', 'OK', 'reply']], time: quick},
+    {t: 'Who is calling?', b: 'Anyone could send “payment worked” to that address. So the company signs each message with a secret that only you two know. If the signature is wrong, throw it away.', n: 'Check the message exactly as it came in. If you tidy it up first, the signature no longer fits.', flow: [['fake', 'door', 'Payment worked, honest!', 'ask'], ['door', 'fake', 'Wrong signature', 'fail'], ['pay', 'door', '1042 worked, signed', 'ask'], ['door', 'pay', 'OK', 'reply']], time: quick},
+    {t: 'Say OK first', b: 'Making the invoice and telling the store takes 8 seconds. Meanwhile the company waits. If it takes too long, it thinks you never got the message.', n: 'GitHub wants an answer within 10 seconds.', flow: [news, ['door', 'db', 'Invoice, stock, email…', 'slow'], ['door', 'pay', 'OK, finally', 'slow']], time: slow},
+    {t: 'Write it down, do it later', b: 'Better: check the signature, put the message in a queue and say OK. A worker does the rest in its own time.', n: 'The address stays quick, even if a thousand messages arrive together.', flow: [news, ['door', 'q', 'For later: 1042', 'ask'], ['door', 'pay', 'OK', 'reply'], ['q', 'work', '1042', 'ask'], ['work', 'db', 'Mark as paid', 'ask']], time: quick},
+    {t: 'The same news twice', b: 'If your OK gets lost, the company calls again. So the same message can come twice. Each has its own number. Note the numbers you have dealt with.', n: 'Twice is the price for never missing one. Skipping a repeat is easy.', flow: [news, ['door', 'pay', 'OK (lost)', 'fail'], ['pay', 'door', '1042, once more', 'ask'], ['door', 'db', 'Seen 1042?', 'ask'], ['db', 'door', 'Yes, skip it', 'reply'], ['door', 'pay', 'OK', 'reply']], time: quick},
+    {t: 'Out of order, or not at all', b: '“Refunded” can arrive before “paid”. And if your site is down for a day, messages pile up. If in doubt, ask the company how things stand now.', n: 'Stripe keeps trying for up to three days. Look once a day for anything you missed.', flow: [['pay', 'door', '1042 refunded', 'ask'], ['pay', 'door', '1042 paid', 'ask'], ['door', 'pay', 'How does 1042 stand?', 'ask'], ['pay', 'door', 'Refunded', 'reply']], time: quick},
+    {t: 'Try it yourself', b: 'Make the work slower until the caller hangs up. Then write it down and work later.', n: 'A good listener says “got it” first and thinks afterwards.', lab: 1},
+  ],
+};

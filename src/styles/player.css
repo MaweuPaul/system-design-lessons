@@ -39,5 +39,5 @@
 @container (max-width:460px){#stepper em{display:none}}
 .bar>button,.make,.brand{flex:none}
 @container (max-width:470px){.choice button{flex:1 1 auto;padding:0 6px;font-size:14px}}
-@media(max-width:359px){.brand{font-size:14px!important;gap:6px}.make{padding:0 10px;font-size:14px}.bar{gap:6px;padding-inline:10px}}
+@media(max-width:359px){.brand{font-size:13px!important;gap:5px}.make{padding:0 8px;font-size:13px;gap:4px}.bar{gap:3px;padding-inline:6px}}
 @container (max-width:300px){.choice button{font-size:13px;padding:0 3px}#ctl>button{width:38px}}

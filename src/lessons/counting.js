@@ -1,0 +1,24 @@
+const kb = n => [['Memory', n, n > 1000]];
+const size = n => n.toLocaleString('en');
+
+export default {
+  id: 'count', name: 'Counting the crowd', title: 'Ten million visitors in 12 kilobytes',
+  intro: 'How many different people visited today? It sounds like the easiest question of all. With millions of visitors it is not, until you accept a tiny mistake.',
+  max: 80000, unit: ' KB', wait: 'Memory for today’s visitors', foot: 'Example: each visitor has a number of 8 bytes. The full list counts only those numbers.',
+  nodes: {all: ['Visitors', 'sw', 'crowd'], srv: ['Shop server', 'c', 'rack'], set: ['List of everyone', 'nw', 'crate', 'fullset'], hll: ['Clever notebook', 'ne', 'paper', 'sketch'], grid: ['Counting grid', 'se', 'cards', 'countgrid'], rep: ['Report', 'e', 'screen', 'report']},
+  links: [['all', 'srv'], ['srv', 'set'], ['srv', 'hll'], ['srv', 'grid'], ['hll', 'rep'], ['grid', 'rep']],
+  lab: {
+    controls: [['m', 'Different visitors', 1, 10, 1, 10, 'million'], ['clever', 'Use the clever notebook', false]],
+    run: v => { const n = v.m * 1e6, off = Math.round(n * 0.0081 / 1000) * 1000; return {time: kb(v.clever ? 12 : v.m * 8000), flow: [['all', 'srv', `${v.m} million people`, 'rush'], v.clever ? ['srv', 'hll', 'Note the longest run', 'ask'] : ['srv', 'set', 'Write down each one', 'slow'], ...(v.clever ? [['hll', 'rep', `About ${v.m} million`, 'reply']] : [])], say: v.clever ? `12 KB, however many come. It is typically off by about ${size(off)}, which is 0.81%.` : `${size(v.m * 8000)} KB for one day. Exact, and it grows with each new visitor.`}; },
+  },
+  steps: [
+    {t: 'Counting visits is easy', b: 'For each visit, add one. A single number is enough. But Ana came five times today. You counted five visits, and she is one person.', n: 'Always ask which one is meant: visits or visitors?', flow: [['all', 'srv', 'Ana', 'ask'], ['all', 'srv', 'Ana, again', 'ask'], ['srv', 'set', '2 visits, 1 person?', 'slow']], time: []},
+    {t: 'Remember everyone', b: 'To know if someone is new, you must remember all who came before. Ten million numbers of 8 bytes are 80,000 KB. Per day, and per page if you want to know that too.', n: 'It is exact, and fine for small numbers. It becomes costly when you count thousands of things.', flow: [['all', 'srv', 'Visitor 7,310,442', 'ask'], ['srv', 'set', 'Is she on the list?', 'slow'], ['set', 'srv', 'No, add her', 'reply']], time: kb(80000)},
+    {t: 'A trick with coins', b: 'A friend tosses coins and tells you only her longest run of heads. Two? She did not toss for long. Ten in a row? Probably about a thousand tries. One small number tells you how many there were.', n: 'Ten heads in a row have a chance of 1 in 1,024.', flow: [['srv', 'hll', 'Longest run: 2', 'ask'], ['srv', 'hll', 'Longest run: 10', 'ask'], ['hll', 'rep', 'About 1,000', 'reply']], time: []},
+    {t: 'Turn visitors into coins', b: 'Mix each visitor’s number into a random-looking row of zeros and ones. Count the zeros at the start and keep the longest run. Ana always gives the same row, so she counts only once.', n: 'Mixing like this is called hashing. The same input always gives the same result.', flow: [['all', 'srv', 'Ana', 'ask'], ['srv', 'hll', '0001101…: 3 zeros', 'ask'], ['all', 'srv', 'Ana, again', 'ask'], ['srv', 'hll', 'Same row, no change', 'reply']], time: kb(12)},
+    {t: 'Ask thousands of friends', b: 'One lucky run would spoil the result. So share the visitors among thousands of small counters and take a kind of average. In Redis that needs at most 12 KB.', n: 'It is called HyperLogLog. Its typical mistake is 0.81%: for ten million people, about 81,000.', flow: [['all', 'srv', '10 million people', 'rush'], ['srv', 'hll', 'Each to one counter', 'ask'], ['hll', 'rep', 'About 10 million', 'reply']], time: kb(12)},
+    {t: 'Add up the days', b: 'Ana came on Monday and on Tuesday. If you add both days, she counts twice. But two notebooks can be merged: keep the longer run of each counter. Then she counts once.', n: 'So you can keep one small notebook per day and answer for any week.', flow: [['srv', 'hll', 'Monday', 'ask'], ['srv', 'hll', 'Tuesday', 'ask'], ['hll', 'rep', 'Both days together', 'reply']], time: kb(24)},
+    {t: 'How often was it?', b: 'Another question: how often was each lamp viewed? Use a grid with a few rows. In each row, the lamp adds one to a box. Others may share a box, so read all rows and take the smallest.', n: 'It is called a count-min sketch. It may say too much, but never too little.', flow: [['all', 'srv', 'Looks at the red lamp', 'ask'], ['srv', 'grid', '+1 in every row', 'ask'], ['grid', 'rep', '912, 907, 940: take 907', 'reply']], time: []},
+    {t: 'Try it yourself', b: 'Count ten million people exactly. Then use the notebook.', n: 'Do not use this for money or votes. For “about how many?” it is perfect.', lab: 1},
+  ],
+};

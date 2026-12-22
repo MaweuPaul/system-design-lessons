@@ -1,0 +1,24 @@
+const asks = n => [['Questions', n, n > 4]];
+const click = ['you', 'web', 'Buy 1 lamp', 'ask'];
+
+export default {
+  id: 'retry', name: 'Trying again', title: 'When to try again, and when to stop',
+  intro: 'Messages get lost and machines hiccup. Trying again often helps. Done carelessly, it turns a small problem into a big one.',
+  max: 64, unit: '', wait: 'Questions to the database for one click', foot: 'Example: a browser, a web server and an order service stand in front of the database.',
+  nodes: {you: ['Ana’s browser', 'sw', 'screen'], web: ['Web server', 'c', 'rack'], ord: ['Order service', 'ne', 'rack', 'service'], db: ['Database', 'e', 'disk'], all: ['Other shoppers', 'nw', 'crowd'], keys: ['Orders already done', 'se', 'stamp', 'keys']},
+  links: [['you', 'web'], ['all', 'web'], ['web', 'ord'], ['ord', 'db'], ['web', 'keys']],
+  lab: {
+    controls: [['more', 'Extra tries at each level', 0, 4, 1, 3, ''], ['one', 'Only one level tries again', false], ['down', 'The database is overloaded', true]],
+    run: v => { const n = v.down ? (v.one ? v.more + 1 : (v.more + 1) ** 3) : 1; return {time: asks(n), flow: [click, ['web', 'ord', v.more && v.down ? 'Again? Again?' : 'Order 1042', v.down && n > 4 ? 'rush' : 'ask'], ['ord', 'db', `${n} ${n === 1 ? 'question' : 'questions'}`, n > 4 ? 'rush' : 'ask'], v.down ? ['db', 'ord', 'Too busy', 'fail'] : ['db', 'ord', 'Saved', 'reply']], say: !v.down ? 'All is well, so nobody tries again.' : v.one ? `Only one level tries again: ${n} ${n === 1 ? 'question' : 'questions'}.` : `Three levels with ${v.more + 1} ${v.more ? 'tries' : 'try'} each: ${v.more + 1} × ${v.more + 1} × ${v.more + 1} = ${n} for one click.`}; },
+  },
+  steps: [
+    {t: 'How long do you wait?', b: 'The order service does not answer. Without a limit, the web server would wait for ever, with Ana behind it. So every question needs a time limit, called a timeout.', n: 'Look at how long good answers take. Set the limit a little above the slowest normal ones.', flow: [click, ['web', 'ord', 'Order 1042', 'ask'], ['ord', 'web', '…', 'slow'], ['web', 'you', 'Sorry, no answer', 'fail']], time: asks(1)},
+    {t: 'Most hiccups pass', b: 'A message was lost, or a server was just restarting. A second try a moment later usually works, and Ana never hears about it.', n: 'That is the good side of trying again: short faults disappear.', flow: [['web', 'ord', 'Order 1042', 'ask'], ['ord', 'web', 'Lost', 'fail'], ['web', 'ord', 'Order 1042 again', 'ask'], ['ord', 'db', 'Save', 'ask'], ['ord', 'web', 'Done', 'reply']], time: asks(2)},
+    {t: 'Was it done or not?', b: 'No answer does not mean nothing happened. Perhaps the order was saved and only the “done” got lost. Trying again could then sell two lamps.', n: 'Give each order its own number and write it down. If it comes again, return the first answer.', flow: [['web', 'keys', 'Seen 1042 before?', 'ask'], ['keys', 'web', 'Yes: it was saved', 'reply'], ['web', 'you', 'Thank you', 'reply']], time: asks(1)},
+    {t: 'All at the same moment', b: 'The shop was away for one second. Now a thousand browsers try again, all after exactly one second. The wave knocks it over again.', n: 'Machines that act in step are dangerous. People would never be so punctual.', flow: [['all', 'web', '1,000 at once', 'rush'], ['web', 'all', 'Too busy', 'fail'], ['all', 'web', '1,000 at once, again', 'rush']], time: asks(4)},
+    {t: 'Wait longer, and a bit at random', b: 'Wait one second, then two, then four. And add a little chance, so that everyone comes at a different time. The wave becomes a trickle.', n: 'Longer and longer is called backoff. The bit of chance is called jitter.', flow: [['all', 'web', 'After 0.7 s', 'ask'], ['all', 'web', 'After 1.4 s', 'ask'], ['all', 'web', 'After 2.9 s', 'ask'], ['web', 'all', 'All served', 'reply']], time: asks(2)},
+    {t: 'Four times four times four', b: 'The browser tries four times. For each, the web server tries four times, and so does the order service. The tired database gets 64 questions for one click.', n: 'This is how a small fault grows until everything is down.', flow: [click, ['web', 'ord', '4 tries for each of 4', 'rush'], ['ord', 'db', '64 questions', 'rush'], ['db', 'ord', 'I give up', 'fail']], time: asks(64)},
+    {t: 'One level, with a limit', b: 'Let only one level try again. The others pass the bad news on. And set a budget: if too many tries fail, stop trying and say so.', n: 'Some errors never pass. If the card number is wrong, the tenth try will not help.', flow: [click, ['web', 'ord', 'Order 1042', 'ask'], ['ord', 'db', 'Save', 'ask'], ['db', 'ord', 'Too busy', 'fail'], ['ord', 'web', 'Too busy, your turn', 'fail'], ['web', 'you', 'Please try later', 'fail']], time: asks(4)},
+    {t: 'Try it yourself', b: 'How many questions reach the database if each level tries once more? And if only one level does?', n: 'Multiply, do not add. That is what makes this so surprising.', lab: 1},
+  ],
+};

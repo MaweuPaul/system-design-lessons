@@ -1,0 +1,24 @@
+const raw = (trip, tick) => [['There and back', trip, trip > 80], ['Next round', Math.round(500 / tick)]], own = [['Next picture', 17]];
+const go = ['ana', 'srv', 'Step right', 'ask'];
+
+export default {
+  id: 'game', name: 'An online game', title: 'A fair game when everyone is late',
+  intro: 'Ana and Ben play against each other from two cities. Every message is late, and either could cheat. How can it still feel instant and fair?',
+  max: 325, wait: 'Ana waits to see her own step', foot: 'Example: Ana is 100 ms from the server, there and back. It works in 20 rounds a second, and her screen shows 60 pictures a second.',
+  nodes: {ana: ['Ana’s screen', 'nw', 'screen', 'player'], ben: ['Ben’s screen', 'sw', 'screen', 'player'], srv: ['Game server', 'c', 'rack', 'gameserver'], past: ['The last second', 'ne', 'tape', 'rewind'], find: ['Matchmaker', 'se', 'turntable', 'matchmaker'], save: ['Scores', 'e', 'disk']},
+  links: [['ana', 'srv'], ['ben', 'srv'], ['srv', 'past'], ['srv', 'find'], ['srv', 'save']],
+  lab: {
+    controls: [['trip', 'There and back', 20, 300, 10, 100, 'ms'], ['tick', 'Rounds per second', 10, 60, 5, 20, ''], ['guess', 'Show my own step at once', false]],
+    run: v => ({time: v.guess ? own : raw(v.trip, v.tick), flow: [go, ['srv', 'ana', 'You are at 11', v.trip > 150 && !v.guess ? 'slow' : 'reply'], ['srv', 'ben', 'Ana is at 11', 'reply']], say: `${v.guess ? 'Ana sees her step in the very next picture. The server still has the last word.' : 'She presses, and for a moment nothing happens.'} The server works through all moves every ${Math.round(1000 / v.tick)} ms.`}),
+  },
+  steps: [
+    {t: 'Never trust the player', b: 'If Ana’s computer says “I have 10,000 lives”, should you believe it? No. Players only send what they press. The server works out what happens.', n: 'The server is the referee. In game talk it is authoritative.', flow: [['ana', 'srv', 'I have 10,000 lives', 'ask'], ['srv', 'ana', 'You have 3', 'fail'], go, ['srv', 'ana', 'You are at 11', 'reply']], time: raw(100, 20)},
+    {t: 'The world moves in rounds', b: 'The server does not answer each press alone. Twenty times a second it gathers all presses, moves the world on and tells everyone.', n: 'One round is called a tick. More ticks feel smoother and cost more.', flow: [go, ['ben', 'srv', 'Jump', 'ask'], ['srv', 'ana', 'Round 501', 'reply'], ['srv', 'ben', 'Round 501', 'reply']], time: raw(100, 20)},
+    {t: 'Press, wait, move', b: 'Ana’s press travels to the server and the answer comes back. On her screen she moves an eighth of a second late. It feels like walking through honey.', n: 'A faster server does not help much here. Most of it is distance.', flow: [go, ['srv', 'ana', 'You are at 11', 'slow']], time: raw(100, 20)},
+    {t: 'Move first, check later', b: 'So her own computer moves her at once. It knows the rules and is nearly always right. If the server disagrees, it takes the server’s answer and adds the presses that are still on the way.', n: 'Each press has a number, so both know which ones are already counted. This is client-side prediction.', flow: [['ana', 'srv', 'Press 1: right', 'ask'], ['ana', 'srv', 'Press 2: right', 'ask'], ['srv', 'ana', 'After press 1: at 11', 'reply']], time: own},
+    {t: 'Others are shown a little late', b: 'Ana cannot guess what Ben will do. She only gets his place now and then. So her screen shows him a moment in the past and slides him smoothly from one known place to the next.', n: 'Ana lives in the present and sees Ben in the past. Hardly anyone notices.', flow: [['ben', 'srv', 'Run left', 'ask'], ['srv', 'ana', 'Ben was at 30', 'reply'], ['srv', 'ana', 'Ben was at 28', 'reply']], time: own},
+    {t: 'But I hit him!', b: 'Ana throws a snowball at the Ben she sees, who is a moment old. The server winds back to what Ana saw at that instant and checks there. A hit is a hit.', n: 'The other side: Ben may be hit just after he hid behind the wall. Every game must choose who gets the bad luck.', flow: [['ana', 'srv', 'Threw at 12:05.300', 'ask'], ['srv', 'past', 'Where was Ben then?', 'ask'], ['past', 'srv', 'At 28: a hit', 'reply'], ['srv', 'ben', 'You were hit', 'slow']], time: own},
+    {t: 'Bring near players together', b: 'All tricks fail if one player is on the other side of the world. So the matchmaker looks for people near one server and about equally good.', n: 'The world of one match lives in one server’s memory. Only the final score goes to the database.', flow: [['srv', 'find', 'Two more, please', 'ask'], ['find', 'srv', 'Ana and Ben, both near', 'reply'], ['srv', 'save', 'Final: Ana 3, Ben 2', 'ask']], time: own},
+    {t: 'Try it yourself', b: 'Move Ana far away and feel the honey. Then show her own step at once.', n: 'You cannot make light faster. You can hide the waiting.', lab: 1},
+  ],
+};

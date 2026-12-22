@@ -55,20 +55,33 @@ import streams from './event-streams.js';
 import outbox from './outbox.js';
 import saga from './saga.js';
 import consensus from './consensus.js';
+import secure from './secure.js';
+import retry from './retry.js';
+import webhook from './webhook.js';
+import regions from './regions.js';
+import pay from './payments.js';
+import crawler from './crawler.js';
+import game from './game.js';
+import suggest from './suggest.js';
+import tcp from './tcp.js';
+import cluster from './cluster.js';
+import vector from './vector.js';
+import count from './counting.js';
 
 // The learning path: [level, stage, lessons]
 export const groups = [
   ['Beginner', 'How a shop works', [order, names, indexes, caching, queues, balancing]],
-  ['Beginner', 'Bigger and tougher', [edge, copies, limits, breaker]],
-  ['Beginner', 'Safe and watched', [login, monitor]],
+  ['Beginner', 'Bigger and tougher', [edge, copies, limits, retry, breaker]],
+  ['Beginner', 'Safe and watched', [secure, login, monitor]],
   ['Beginner', 'Everyday skills', [api, files, containers, release]],
   ['Intermediate', 'One app or many', [monolith, micro, split]],
   ['Intermediate', 'More data', [databases, locks, search, ids, sharding, ring, streams]],
-  ['Intermediate', 'Staying correct', [outbox, saga, consensus]],
-  ['Intermediate', 'On a bad day', [overload, partition, backups]],
-  ['Design it', 'Put it all together', [short, chat, notify, feed, ticket, video, ride, together]],
-  ['Advanced', 'Open the box', [kafka, redis, versions, storage]],
-  ['Advanced', 'Many machines, one answer', [quorum, clocks, bigdata, aichat]],
+  ['Intermediate', 'Staying correct', [outbox, webhook, saga, consensus]],
+  ['Intermediate', 'On a bad day', [overload, partition, backups, regions]],
+  ['Design it', 'Put it all together', [short, chat, notify, feed, suggest, ticket, pay, video, ride, together, crawler, game]],
+  ['Advanced', 'Open the box', [kafka, redis, versions, storage, tcp]],
+  ['Advanced', 'Many machines, one answer', [quorum, clocks, cluster]],
+  ['Advanced', 'Too much to read', [bigdata, count, vector, aichat]],
 ];
 export const lessons = groups.flatMap(g => g[2]);
 export const levelOf = lesson => groups.find(g => g[2].includes(lesson))[0];

@@ -20,7 +20,7 @@ export default function Board({build, result, picked, onPick, calm}) {
         {!calm && Array.from({length: n}, (_, i) => <g key={`${n}-${narrow}-${i}`}><rect x="-6" y="-6" width="12" height="12" rx="4" fill={hot(b) ? '#d9480f' : '#2563eb'}><animateMotion dur={`${dur}s`} begin={`${-i * dur / n}s`} repeatCount="indefinite" path={`M${A}L${B}`} /></rect>
           <circle r="4.5" fill="#08805a" opacity={hot(b) ? 0 : 1}><animateMotion dur={`${dur}s`} begin={`${-(i + 0.5) * dur / n}s`} repeatCount="indefinite" path={`M${B}L${A}`} /></circle></g>)}</g>; })}
     {here.sort((a, b) => place(a, narrow)[1] - place(b, narrow)[1]).map(k => { const [x, y] = place(k, narrow), kind = KINDS[k], Thing = OBJECTS[kind.thing], load = result?.load[k], can = picked && picked !== k && pair(picked, k), count = machines[k] || 1;
-      const label = count > 1 ? `${count} ${kind.name.toLowerCase()}s` : kind.name;
+      const label = count > 1 ? `${count} ${kind.name.toLowerCase().replace(/y$/, "ie")}s` : kind.name;
       return <g key={k} transform={`translate(${x} ${y})`} className={`block ${result ? (hot(k) || trouble(k) ? 'fail' : 'on') : ''} ${picked === k ? 'picked' : ''} ${can ? 'can' : ''}`} role="button" tabIndex="0" aria-pressed={picked === k}
         aria-label={`${label}${load !== undefined ? `, ${Math.round(load * 100)}% busy` : ''}${can ? ', can be connected' : ''}`} onClick={() => onPick(k)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(k); } }}>
         <g transform={`scale(${s})`}><path className="shadow" d="M0-26L74 11 0 48-74 11Z" />

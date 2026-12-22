@@ -16,12 +16,13 @@ import WaitBar from '../components/WaitBar.jsx';
 const SPEEDS = [1, 2, 0.5];
 
 export default function Lesson({place, go, calm, values, setValues, seen, closeMenu}) {
-  const [playing, setPlaying] = useState(!calm), [speed, setSpeed] = useState(1), [run, setRun] = useState(0), [machine, setMachine] = useState(null), [whole, setWhole] = useState(false), [ended, setEnded] = useState(false);
+  const [playing, setPlaying] = useState(!calm), [speed, setSpeed] = useState(1), [run, setRun] = useState(0), [picked, setMachine] = useState(null), [whole, setWhole] = useState(false), [ended, setEnded] = useState(false);
 
   const index = lessons.findIndex(l => l.id === place.id), lesson = lessons[index], after = lessons[index + 1], {cur, dir} = place;
   const base = lesson.steps[cur], step = base.lab ? {...base, ...lesson.lab.run(values[lesson.id])} : base;
   const fill = useRef(), group = groups.find(g => g[2].includes(lesson)), goTo = i => { replay(); go(lesson.id, i); };
   const minutes = Math.max(1, Math.round(lesson.steps.reduce((n, s) => n + `${s.t} ${s.b} ${s.n}`.split(' ').length, 0) / 180));
+  const machine = picked && lesson.nodes[picked] ? picked : null; // another lesson may not have this machine
   const total = lesson.steps.length, last = cur === total - 1;
 
   const back = () => cur && go(lesson.id, cur - 1);

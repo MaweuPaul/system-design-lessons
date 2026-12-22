@@ -20,7 +20,7 @@ const n = x => Math.round(x).toLocaleString('en');
 
 /* build: {machines: {server: 3, …}, links: ['users-lb', …]}
    load: {rps, reads, pics, jobs, far}, shares between 0 and 1, jobs per second */
-export function simulate({machines: m, links}, {rps, reads = 0.9, pics = 0, jobs = 0, far = false}) {
+function once({machines: m, links}, {rps, reads = 0.9, pics = 0, jobs = 0, far = false}) {
   const on = p => links.includes(p) && p.split('-').every(k => k === 'users' || m[k]);
   const load = {}, flow = {}, wrong = [], say = (at, text) => wrong.push({at, text});
   const send = (p, amount) => { if (amount > 0) flow[p] = (flow[p] || 0) + amount; };
@@ -72,6 +72,13 @@ export function simulate({machines: m, links}, {rps, reads = 0.9, pics = 0, jobs
   };
 }
 
+const without = ({machines, links}, k) => { const {[k]: n, ...rest} = machines; return {links, machines: n > 1 ? {...rest, [k]: n - 1} : rest}; };
+// The same system on a bad day: twice the visitors, an empty cache, one worker fewer.
+export function simulate(build, load) {
+  const r = once(build, load);
+  return {...r, spike: r.all && once(build, {...load, rps: load.rps * 2}).all, cacheDown: r.all && once(without(build, 'cache'), load).all, workerDown: r.jobs && once(without(build, 'worker'), load).jobs};
+}
+
 // Goals: [kind, limit]. Each gives a sentence and whether it is met.
 export const GOALS = {
   all: () => ['Everyone gets an answer', r => r.all, 'Something is missing or too busy.'],
@@ -80,5 +87,8 @@ export const GOALS = {
   jobs: () => ['Slow jobs run in the background', r => r.jobs, 'Visitors still wait for them, or they pile up.'],
   serverDown: () => ['One server may fail', r => r.serverDown, 'If one fails, the rest cannot carry the load.'],
   dbDown: () => ['The database may fail', r => r.dbDown, 'If it fails, there is nothing to take over.'],
+  spike: () => ['Twice as many visitors still fit', r => r.spike, 'With twice the visitors, something gets too busy.'],
+  cacheDown: () => ['The cache may fail', r => r.cacheDown, 'Without the cache, the rest is too busy.'],
+  workerDown: () => ['One worker may fail', r => r.workerDown, 'With one worker fewer, the queue grows and grows.'],
   cost: max => [`Costs at most ${max} coins an hour`, r => r.cost > 0 && r.cost <= max, r => `Now ${r.cost} coins.`],
 };
