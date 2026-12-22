@@ -39,8 +39,18 @@
 | CAP: choose only during a partition, "2 of 3" is misleading, both sides are merged afterwards | [Brewer, InfoQ](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/) |
 | Video in short pieces and several qualities, chosen by the player; playlists; cacheable over HTTP | [MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Live_streaming_web_audio_and_video), [RFC 8216](https://www.rfc-editor.org/rfc/rfc8216.html) |
 | Hexagon neighbours are equally far away; H3 comes from Uber; finding things within a distance | [Uber](https://www.uber.com/blog/h3/), [Redis](https://redis.io/docs/latest/commands/geosearch/) |
+| Names become addresses: root, then .com, then the site's own name servers; answers are kept for a set time | [AWS](https://aws.amazon.com/route53/what-is-dns/), [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name) |
+| A job being worked on is hidden and comes back if not deleted; repeats happen; failing jobs move to a dead-letter queue; order is not guaranteed with several workers | [AWS SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html), [Microsoft](https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers) |
+| Containers are isolated, share the host's kernel and start faster than virtual machines; images do not change | [Docker](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/) |
+| Failed containers are restarted; the number of copies follows the load | [Kubernetes](https://kubernetes.io/docs/concepts/overview/) (read partly as a summary) |
+| Word list per word; tidying words; misspellings by trigrams; rarer words count more | [PostgreSQL](https://www.postgresql.org/docs/current/textsearch-indexes.html), [trigrams](https://www.postgresql.org/docs/current/pgtrgm.html), [Lucene](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/search/similarities/TFIDFSimilarity.html) |
+| Deadlocks are noticed and one side is stopped; lock in the same order; check for conflicts before saving, for example with a version column | [PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html), [Microsoft](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) |
+| Recovery point and recovery time; any moment since the last full backup; copies also copy mistakes; test your backups | [AWS](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html), [PostgreSQL](https://www.postgresql.org/docs/current/continuous-archiving.html), [Google SRE](https://sre.google/sre-book/data-integrity/) |
+| Push works with the app closed; addresses go stale and should be removed; messages can expire or be replaced | [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Push_API), [Firebase](https://firebase.google.com/docs/cloud-messaging/manage-tokens), [RFC 8030](https://www.rfc-editor.org/rfc/rfc8030.html) |
+| Operational transformation (used in Google Docs); CRDTs merge without a central server, also after being offline; changes shown locally first | [Wikipedia](https://en.wikipedia.org/wiki/Operational_transformation), [crdt.tech](https://crdt.tech/), [Figma](https://www.figma.com/blog/how-figmas-multiplayer-technology-works/) |
 
 ## Worked out by calculation
+- Copying back 500 GB at 100 MB a second takes about 83 minutes.
 - 62^7 is 3.52 trillion codes: 965 years at 10 million a day. 62^6 lasts 15.6 years.
 - 99.9% over 30 days leaves 43.2 minutes.
 - 99 requests of 50 ms and one of 5,000 ms average 99.5 ms.

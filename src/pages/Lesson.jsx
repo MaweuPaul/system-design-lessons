@@ -46,7 +46,7 @@ export default function Lesson({place, go, calm, values, setValues, closeMenu}) 
     <div id="hero">
       <main>
         <motion.div id="intro" key={lesson.id} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}}><h1>{lesson.title}</h1><p>{lesson.intro} <button className="link-button" onClick={() => document.getElementById('about').scrollIntoView({behavior: calm ? 'auto' : 'smooth'})}>New to this? See what each machine does</button></p></motion.div>
-        <Stage lesson={lesson} flow={step.flow} playing={playing} speed={speed} calm={calm} runKey={`${lesson.id}-${cur}-${run}`} onPick={setMachine} picked={machine}>
+        <Stage lesson={lesson} flow={step.flow} playing={playing} speed={speed} calm={calm} runKey={`${lesson.id}-${cur}-${run}`} party={last && lesson.id} onPick={setMachine} picked={machine}>
           <button className="watch" aria-pressed={watch} onClick={() => { setWatch(!watch); setPlaying(true); if (!watch && last) go(lesson.id, 0); }}>{watch ? 'Stop watching' : 'Watch it all'}</button>
           <button onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % 3])} aria-label={`Speed ${speed} times`} title="Speed">{speed}×</button>
           <button onClick={replay} aria-label="Replay this step" title="Replay (R)"><Icon name="replay" /></button>

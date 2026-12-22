@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {motion, useAnimationFrame} from 'motion/react';
+import {Arrival, Confetti} from './Arrival.jsx';
 import Block from './Block.jsx';
 import {Box} from './iso.jsx';
 import {KINDS, REST, lengthOf, place, travel, view} from './layout.js';
@@ -9,7 +10,7 @@ const CROWD = [0, 1, 2, 3, 4, 5, 6];
 const lower = s => s.replace(/^./, c => c.toLowerCase());
 const ease = t => { const r = Math.max(0, Math.min(1, t)); return r * r * (3 - 2 * r); };
 
-export default function Stage({lesson, flow, playing, speed, runKey, calm, onPick, picked, children}) {
+export default function Stage({lesson, flow, playing, speed, runKey, calm, party, onPick, picked, children}) {
   const box = useRef(), trail = useRef(), bubble = useRef(), dots = useRef([]), held = useRef(0);
   const [narrow, setNarrow] = useState(innerWidth < 600);
   const [at, setAt] = useState({hop: 0, landed: false, loop: 0});
@@ -77,6 +78,8 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, onPic
           </g>)}
         </>}
         {order.map(([k, n], i) => <Block key={lesson.id + k} node={n} at={pos(k)} order={i} narrow={narrow} state={state(k)} picked={k === picked} onPick={() => onPick(k)} />)}
+        {now && at.landed && !calm && <Arrival key={`${runKey}-${at.loop}-${hop}`} kind={now[3]} x={target[0]} y={target[1]} color={look.fill} />}
+        {party && !calm && <Confetti key={party} view={v} />}
         {now && <g ref={bubble} className="bubble">
           <motion.g key={`${runKey}-${at.loop}-${hop}`} initial={{scale: 0.5, opacity: 0}} animate={{scale: 1, opacity: 1}} transition={{type: 'spring', stiffness: 420, damping: 20}}>
             <path d="M-7 13h14L0 23z" fill={look.fill} /><rect x={-bw / 2} y="-16" width={bw} height="32" rx="8" fill={look.fill} />

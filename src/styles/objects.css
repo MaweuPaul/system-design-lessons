@@ -27,3 +27,10 @@
 .drive{animation:drive 2.6s ease-in-out infinite}.on .drive{animation-duration:1.1s}@keyframes drive{0%,100%{transform:translate(-7px,-3.5px)}50%{transform:translate(7px,3.5px)}}
 .lane{animation:lane 1s linear infinite}@keyframes lane{to{stroke-dashoffset:13}}
 .press{animation:press 2.4s ease-in infinite}.on .press{animation-duration:.8s}@keyframes press{0%,55%,100%{transform:translateY(-9px)}70%,80%{transform:none}}
+.page{animation:page 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 60%}.on .page{animation-duration:1.4s}@keyframes page{0%{transform:scaleX(1);opacity:0}15%{opacity:1}60%{transform:scaleX(-1);opacity:1}75%,100%{transform:scaleX(-1);opacity:0}}
+.crane{animation:crane 4s ease-in-out infinite}.on .crane{animation-duration:1.6s}@keyframes crane{0%,100%{transform:translateY(-18px)}40%,60%{transform:none}}
+.scan{animation:scan 4s ease-in-out infinite}.on .scan{animation-duration:1.5s}@keyframes scan{0%,100%{transform:translate(-14px,-4px)}50%{transform:translate(14px,8px)}}
+.shackle{transition:transform .3s}.fail .shackle{transform:translateY(-7px)}.wait .shackle{transform:translateY(2px)}
+.ring{animation:ringing 2.6s ease-in-out infinite;transform-origin:0 -62px}.on .ring{animation-duration:.7s}@keyframes ringing{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(9deg)}20%,40%{transform:rotate(-9deg)}}
+.waves{animation:glow 1.3s ease-in-out infinite}
+.penA{animation:pen 3s ease-in-out infinite}.penB{animation:pen 3.7s ease-in-out -1s infinite reverse}@keyframes pen{0%,100%{transform:translate(-9px,-4px)}50%{transform:translate(10px,5px)}}

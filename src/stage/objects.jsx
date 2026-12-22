@@ -118,4 +118,45 @@ const Stamp = () => <>
   <g className="press"><Box z={20} w={30} d={20} h={8} c={INK} /><Box z={28} w={9} d={9} h={14} c={RED} /><g transform="translate(0 -46)"><circle r="9" fill="#d9480f" /><circle cx="-3" cy="-3" r="3" fill="#ff9d5c" /></g></g>
 </>;
 
-export const OBJECTS = {crate: Crate, film: Film, car: Car, map: Map3d, stamp: Stamp, screen: Screen, rack: Rack, disk: Disk, card: Card, list: List, mail: Mail, chip: Chip, turntable: Turntable, globe: Globe, gate: Gate, cards: Cards, switch: Switch, crowd: Crowd};
+const Book = () => <>
+  <Box z={10} w={50} d={44} h={8} c={BLUE} />
+  <Box z={18} w={46} d={40} h={5} c={PALE} />
+  <Flat z={23}><path d="M0-20v40" stroke="#bcd3fb" strokeWidth="2" />{three.map(i => <path key={i} className="type" style={{animationDelay: `${i * 0.35}s`}} d={`M-19 ${-12 + i * 11}h14M5 ${-12 + i * 11}h14`} stroke="#2563eb" strokeWidth="3" />)}</Flat>
+  <g className="page"><path d="M0-23 40-3 20 7-20-13z" transform="translate(-10 -1)" fill="#fff" stroke="#bcd3fb" /></g>
+</>;
+
+const Ship = () => <>
+  <Box z={10} w={58} d={34} h={6} c={INK} />
+  <Box x={-14} z={16} w={25} d={26} h={15} c={BLUE} front={<path d="M5 2v11M10 2v11M15 2v11M20 2v11" stroke="#1d4fd0" strokeWidth="1.5" />} />
+  <Box x={14} z={16} w={25} d={26} h={15} c={SUN} front={<path d="M5 2v11M10 2v11M15 2v11M20 2v11" stroke="#08805a" strokeWidth="1.5" />} />
+  <g className="crane"><Box x={-14} z={33} w={25} d={26} h={15} c={RED} front={<path d="M5 2v11M10 2v11M15 2v11M20 2v11" stroke="#8f2d06" strokeWidth="1.5" />} /><path d="M-14-55v-26" stroke="#2a3350" strokeWidth="2" /></g>
+</>;
+
+const Lens = () => <>
+  <Box z={10} w={56} d={50} h={5} c={PALE} />
+  <Flat z={15}>{[0, 1, 2, 3].map(i => <path key={i} d={`M-22 ${-17 + i * 11}h${[42, 34, 40, 26][i]}`} stroke={i === 1 ? '#1fb57f' : '#bcd3fb'} strokeWidth="4" />)}</Flat>
+  <g className="scan"><g transform="translate(0 -40)"><path d="M11 11 26 26" stroke="#2a3350" strokeWidth="7" strokeLinecap="round" /><circle r="15" fill="#dfebff" fillOpacity=".7" stroke="#2563eb" strokeWidth="5" /><path d="M-7-5a9 9 0 0 1 7-4" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g></g>
+</>;
+
+const Padlock = () => <>
+  <Drum z={10} r={26} h={6} c={PALE} />
+  <g className="hover"><path className="shackle" d="M-11-46v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#64708c" strokeWidth="6" /><rect x="-19" y="-47" width="38" height="29" rx="5" fill="#fbbf24" /><path d="M5-47h9a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H5z" fill="#f59e0b" /><circle cy="-35" r="4.5" fill="#2a3350" /><path d="M0-34v8" stroke="#2a3350" strokeWidth="4" strokeLinecap="round" /></g>
+</>;
+
+const Vault = () => <>
+  <Box z={10} w={48} d={44} h={42} c={INK} front={<><rect x="5" y="5" width="38" height="32" rx="2" fill="#a9b5d1" /><g transform="translate(24 21)"><circle r="10" fill="#2a3350" /><g className="turn"><path d="M-10 0h20M0-10v20" stroke="#fbbf24" strokeWidth="3" /></g><circle r="3" fill="#fbbf24" /></g><circle className="led" cx="38" cy="10" r="2" fill="#1fb57f" /></>} />
+</>;
+
+const Bell = () => <>
+  <Drum z={10} r={24} h={6} c={PALE} />
+  <g className="ring"><g transform="translate(0 -22)"><circle cy="1" r="5" fill="#b93a08" /><path d="M-21-3c6-5 5-13 6-20C-13-34-7-38 0-38S13-34 15-23c1 7 0 15 6 20z" fill="#fbbf24" /><path d="M4-38c6 1 10 6 11 15 1 7 0 15 6 20H6c4-12 3-25-2-35z" fill="#f59e0b" /><circle cy="-40" r="4" fill="#b93a08" /></g></g>
+  <g className="waves" fill="none" stroke="#2563eb" strokeWidth="3" strokeLinecap="round"><path d="M-30-58a22 22 0 0 0-3 20M30-58a22 22 0 0 1 3 20" /></g>
+</>;
+
+const Paper = () => <>
+  <Box z={10} w={56} d={58} h={5} c={PALE} />
+  <Flat z={15}>{[0, 1, 2, 3].map(i => <path key={i} className="type" style={{animationDelay: `${i * 0.5}s`}} d={`M-22 ${-20 + i * 13}h${[40, 32, 42, 22][i]}`} stroke="#8b97b5" strokeWidth="3.5" />)}</Flat>
+  {[['#d9480f', -10, -26, 'penA'], ['#1fb57f', 12, -12, 'penB']].map(([c, x, y, k]) => <g key={k} className={k}><path transform={`translate(${x} ${y})`} d="M0 0-3-22 13-9 5-7z" fill={c} stroke="#fff" strokeWidth="1.5" /></g>)}
+</>;
+
+export const OBJECTS = {book: Book, ship: Ship, lens: Lens, padlock: Padlock, vault: Vault, bell: Bell, paper: Paper, crate: Crate, film: Film, car: Car, map: Map3d, stamp: Stamp, screen: Screen, rack: Rack, disk: Disk, card: Card, list: List, mail: Mail, chip: Chip, turntable: Turntable, globe: Globe, gate: Gate, cards: Cards, switch: Switch, crowd: Crowd};

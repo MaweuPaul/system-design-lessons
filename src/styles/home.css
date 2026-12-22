@@ -6,7 +6,7 @@
 #path{max-width:1360px;margin:auto;padding:40px 24px 72px;scroll-margin-top:60px}
 .level+.level{margin-top:64px}.lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}.lead h2{font-size:34px}.lead p{flex:1 1 300px;margin:0;color:var(--soft)}
 .level ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
-.level li a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.level li a{content-visibility:auto;contain-intrinsic-size:auto 260px;display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .level li a:hover{transform:translateY(-4px);box-shadow:0 12px 28px #1d4fd01f}.level .thing{width:100%;height:150px;padding:10px;border-radius:0;transition:none}.level li a>span{display:flex;flex-direction:column;flex:1;padding:14px 18px 18px}
 .level b{font:600 19px/1.3 Outfit,sans-serif}.level .meter{margin-top:auto;height:6px;border-radius:3px;background:var(--mid)}.level small{margin-bottom:12px}.level .meter i{border-radius:3px;background:var(--ask)}
 .c2 ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.c2 .thing{height:190px}

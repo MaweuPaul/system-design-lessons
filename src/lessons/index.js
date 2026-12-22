@@ -30,6 +30,14 @@ import ids from './unique-ids.js';
 import partition from './partition.js';
 import video from './video.js';
 import ride from './ride.js';
+import names from './names.js';
+import queues from './queues.js';
+import containers from './containers.js';
+import search from './search.js';
+import locks from './locks.js';
+import backups from './backups.js';
+import notify from './notifications.js';
+import together from './shared-document.js';
 import monolith from './monolith.js';
 import micro from './microservices.js';
 import split from './splitting.js';
@@ -42,15 +50,15 @@ import consensus from './consensus.js';
 
 // The learning path: [level, stage, lessons]
 export const groups = [
-  ['Beginner', 'How a shop works', [order, indexes, caching, balancing]],
+  ['Beginner', 'How a shop works', [order, names, indexes, caching, queues, balancing]],
   ['Beginner', 'Bigger and tougher', [edge, copies, limits, breaker]],
   ['Beginner', 'Safe and watched', [login, monitor]],
-  ['Beginner', 'Everyday skills', [api, files, release]],
+  ['Beginner', 'Everyday skills', [api, files, containers, release]],
   ['Intermediate', 'One app or many', [monolith, micro, split]],
-  ['Intermediate', 'More data', [databases, ids, sharding, ring, streams]],
+  ['Intermediate', 'More data', [databases, locks, search, ids, sharding, ring, streams]],
   ['Intermediate', 'Staying correct', [outbox, saga, consensus]],
-  ['Intermediate', 'On a bad day', [overload, partition]],
-  ['Design it', 'Put it all together', [short, chat, feed, ticket, video, ride]],
+  ['Intermediate', 'On a bad day', [overload, partition, backups]],
+  ['Design it', 'Put it all together', [short, chat, notify, feed, ticket, video, ride, together]],
 ];
 export const lessons = groups.flatMap(g => g[2]);
 export const levelOf = lesson => groups.find(g => g[2].includes(lesson))[0];

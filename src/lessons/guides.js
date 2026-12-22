@@ -194,4 +194,52 @@ export const guides = {
     words: [['Geospatial index', 'A way to find things by where they are.'], ['Cell', 'One small area of the map.'], ['Matching', 'Choosing a driver for a rider.']],
     sources: [['H3, a hexagonal map', 'Uber', 'Why hexagons, and what they are used for.', 'https://www.uber.com/blog/h3/'], ['Searching nearby', 'Redis', 'Find everything within a distance, from memory.', 'https://redis.io/docs/latest/commands/geosearch/'], ['Within a distance', 'PostGIS', 'The same question, asked to a database.', 'https://postgis.net/docs/ST_DWithin.html']],
   },
+  dns: {
+    what: 'This system turns names into numbers, so that your browser can find a computer. It is like a phone book split over many offices: the first one tells you which office to ask next.',
+    parts: {you: 'Wants to visit shop.com.', res: 'Asks around for you and remembers.', root: 'Knows who looks after .com, .org and all the others.', com: 'Knows who looks after each .com name.', own: 'Knows the number of the shop’s server.', site: 'The server you want to reach.'},
+    words: [['DNS', 'The internet’s system of names.'], ['IP address', 'The number of a computer on the internet.'], ['TTL', 'How long an answer may be remembered.'], ['Resolver', 'The helper that finds the answer for you.']],
+    sources: [['What is a domain name?', 'MDN', 'Names, their parts and how they are found.', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name'], ['What is DNS?', 'AWS', 'The whole journey, step by step, with a picture.', 'https://aws.amazon.com/route53/what-is-dns/']],
+  },
+  queue: {
+    what: 'A queue holds jobs until someone has time for them. Think of the order slips above a restaurant kitchen: the waiter hangs one up and goes back to the guests, and the cooks take the next one.',
+    parts: {you: 'Wants a quick thank you.', app: 'Writes down the jobs.', q: 'Keeps jobs until they are done.', a: 'Does one job after another.', b: 'Helps when there is a lot to do.', dead: 'Holds jobs that keep failing.'},
+    words: [['Message', 'One job in the line.'], ['Consumer', 'A worker that takes jobs from the queue.'], ['Visibility timeout', 'How long a job stays hidden while someone works on it.'], ['Dead-letter queue', 'A box for jobs that never work.']],
+    sources: [['Competing consumers', 'Microsoft Learn', 'Many workers, one queue.', 'https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers'], ['Visibility timeout', 'AWS', 'What happens when a worker stops half way.', 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html'], ['Dead-letter queues', 'AWS', 'What to do with jobs that keep failing.', 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html']],
+  },
+  container: {
+    what: 'Containers pack an app with everything it needs, so that it runs the same everywhere. They are named after the steel boxes on ships: the crane does not care what is inside, because every box has the same shape.',
+    parts: {team: 'Pack the app.', store: 'Keeps each packed version.', boss: 'Decides what runs where.', a: 'Has room for several boxes.', b: 'Has room for several boxes.', c: 'The one that dies in the night.'},
+    words: [['Image', 'A sealed package with the app and all it needs.'], ['Container', 'An image that is running.'], ['Orchestrator', 'A program that looks after many containers.'], ['Stateless', 'Keeping nothing that would be missed.']],
+    sources: [['What is a container?', 'Docker', 'A short, friendly start.', 'https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/'], ['Kubernetes overview', 'Kubernetes', 'What an orchestrator does for you.', 'https://kubernetes.io/docs/concepts/overview/'], ['Horizontal autoscaling', 'Kubernetes', 'How copies are added and removed.', 'https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/']],
+  },
+  search: {
+    what: 'A search engine prepares a list of all words in advance, so it hardly has to read anything when you ask. It is like the index at the back of a cookbook: you do not leaf through every recipe to find the ones with lemon.',
+    parts: {you: 'Types a few words, sometimes wrongly.', app: 'Takes the question and gathers the answer.', idx: 'Knows which products contain each word.', db: 'Holds the real products.', rank: 'Puts the best ones on top.', cut: 'Makes tidy words out of text.'},
+    words: [['Inverted index', 'A list from each word to the texts that contain it.'], ['Token', 'One word after cutting.'], ['Relevance', 'How well a result fits the question.'], ['Trigram', 'Three letters in a row.']],
+    sources: [['Full text search', 'PostgreSQL', 'How text becomes searchable words.', 'https://www.postgresql.org/docs/current/textsearch-intro.html'], ['Indexes for text search', 'PostgreSQL', 'The word list, inside a database.', 'https://www.postgresql.org/docs/current/textsearch-indexes.html'], ['Similar words', 'PostgreSQL', 'Finding misspelled words by groups of three letters.', 'https://www.postgresql.org/docs/current/pgtrgm.html'], ['How results get points', 'Apache Lucene', 'The formula, for the curious.', 'https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/search/similarities/TFIDFSimilarity.html']],
+  },
+  lock: {
+    what: 'This is about keeping data right when several people change it together. A lock works like the one on a changing room: one person inside, the next one waits, and nobody walks in on anyone.',
+    parts: {ana: 'Buys a lamp.', ben: 'Buys a lamp in the same moment.', app: 'Handles both requests at once.', row: 'The number of lamps, with a lock.', row2: 'The number of bulbs, with a lock.', ref: 'Notices when two people are stuck.'},
+    words: [['Lost update', 'One change silently covers another.'], ['Lock', 'A sign that says “someone is using this”.'], ['Optimistic locking', 'Do not lock, but check before saving.'], ['Deadlock', 'Two people waiting for each other for ever.']],
+    sources: [['Locking and deadlocks', 'PostgreSQL', 'All kinds of locks, and how to avoid getting stuck.', 'https://www.postgresql.org/docs/current/explicit-locking.html'], ['Transaction isolation', 'PostgreSQL', 'What one person sees of another’s work.', 'https://www.postgresql.org/docs/current/transaction-iso.html'], ['Optimistic offline lock', 'Martin Fowler', 'Checking for conflicts at the end.', 'https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html'], ['Handling conflicts', 'Microsoft Learn', 'A practical example with a version column.', 'https://learn.microsoft.com/en-us/ef/core/saving/concurrency']],
+  },
+  backup: {
+    what: 'Backups let you go back to a time before the accident. They are like saving a game before a hard part: you hope that you will not need it, and are very glad when you do.',
+    parts: {team: 'Make mistakes, like all people.', app: 'Writes new orders all day.', db: 'The data everybody works with.', copy: 'Follows every change, mistakes included.', safe: 'Pictures from earlier, in another place.', log: 'Every change since the last picture.'},
+    words: [['RPO', 'How much recent work you can afford to lose.'], ['RTO', 'How long you can afford to be closed.'], ['Snapshot', 'A complete picture of one moment.'], ['Restore', 'Bringing a backup back to life.']],
+    sources: [['Going back to any moment', 'PostgreSQL', 'A picture plus a diary of changes.', 'https://www.postgresql.org/docs/current/continuous-archiving.html'], ['Data integrity', 'Google', 'Why copies are not backups, and why restoring counts.', 'https://sre.google/sre-book/data-integrity/'], ['Disaster recovery options', 'AWS', 'From cheap and slow to costly and quick.', 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html']],
+  },
+  notify: {
+    what: 'A notification system takes news from every part of a business and brings it to the right person. It is like a good receptionist: knows who wants what, does not disturb at night, and never says the same thing twice.',
+    parts: {shop: 'Has news, and wants to get on with its work.', app: 'Decides what to send, to whom and when.', pref: 'Knows what people want and which devices they have.', q: 'Keep messages until they can be sent.', push: 'Pass messages on to phones.', ana: 'Hopes for the important ones only.'},
+    words: [['Push notification', 'A message that appears without opening the app.'], ['Token', 'The address of one app on one phone.'], ['Quiet hours', 'Times when only urgent messages go through.']],
+    sources: [['The Push API', 'MDN', 'How messages reach an app that is closed.', 'https://developer.mozilla.org/en-US/docs/Web/API/Push_API'], ['Looking after tokens', 'Google Firebase', 'When to remove an address.', 'https://firebase.google.com/docs/cloud-messaging/manage-tokens'], ['The web push standard', 'IETF', 'Messages that expire, and new ones that replace old ones.', 'https://www.rfc-editor.org/rfc/rfc8030.html']],
+  },
+  together: {
+    what: 'A shared document lets several people write at once and shows everyone the same page. It is like a band playing together: each plays their own notes, and someone keeps the beat.',
+    parts: {ana: 'Writes at the start of the sentence.', ben: 'Writes at the end of it.', srv: 'Puts all changes in one order.', log: 'Remembers every single change.', snap: 'Finished pages, saved now and then.', tab: 'Collects changes until it is online again.'},
+    words: [['Operation', 'One small change, such as “add a letter here”.'], ['Operational transformation', 'Adjusting a change to what others did meanwhile.'], ['CRDT', 'Data that can be merged in any order with the same result.'], ['Optimistic update', 'Show it first, confirm it later.']],
+    sources: [['How Figma’s multiplayer works', 'Figma', 'A clear story from people who built it.', 'https://www.figma.com/blog/how-figmas-multiplayer-technology-works/'], ['About CRDTs', 'crdt.tech', 'A collection by researchers, with an introduction.', 'https://crdt.tech/'], ['Operational transformation', 'Wikipedia', 'The older method, with examples.', 'https://en.wikipedia.org/wiki/Operational_transformation'], ['Yjs', 'Yjs', 'A free library, if you want to build one.', 'https://docs.yjs.dev/']],
+  },
 };

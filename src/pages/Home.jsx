@@ -6,10 +6,10 @@ import Thing from '../components/Thing.jsx';
 const LEVELS = {
   Beginner: 'No experience needed. Follow a small online shop as it grows.',
   Intermediate: 'Split the shop up, spread its data and keep it all correct.',
-  'Design it': 'Six well-known systems, built from everything you have learned.',
+  'Design it': 'Eight well-known systems, built from everything you have learned.',
 };
 // The object that stands for each lesson.
-const FACE = {buy: 'screen', index: 'cards', cache: 'chip', balance: 'turntable', edge: 'globe', copies: 'disk', limit: 'gate', breaker: 'switch', login: 'card', monitor: 'cards', monolith: 'rack', micro: 'turntable', split: 'crowd', data: 'disk', shard: 'disk', ring: 'chip', stream: 'list', outbox: 'mail', saga: 'switch', consensus: 'rack', short: 'globe', chat: 'mail', feed: 'list', ticket: 'crowd', api: 'screen', files: 'crate', release: 'turntable', overload: 'gate', ids: 'stamp', partition: 'globe', video: 'film', ride: 'car'};
+const FACE = {buy: 'screen', index: 'cards', cache: 'chip', balance: 'turntable', edge: 'globe', copies: 'disk', limit: 'gate', breaker: 'switch', login: 'card', monitor: 'cards', monolith: 'rack', micro: 'turntable', split: 'crowd', data: 'disk', shard: 'disk', ring: 'chip', stream: 'list', outbox: 'mail', saga: 'switch', consensus: 'rack', short: 'globe', chat: 'mail', feed: 'list', ticket: 'crowd', api: 'screen', files: 'crate', release: 'turntable', overload: 'gate', ids: 'stamp', partition: 'globe', video: 'film', ride: 'car', dns: 'book', queue: 'mail', container: 'ship', search: 'lens', lock: 'padlock', backup: 'vault', notify: 'bell', together: 'paper'};
 
 export default function Home({seen, go, calm}) {
   const done = l => Math.min(seen[l.id] || 0, l.steps.length), started = lessons.some(done), next = lessons.find(l => done(l) < l.steps.length) || lessons[0];
