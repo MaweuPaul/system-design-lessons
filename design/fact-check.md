@@ -73,3 +73,4 @@
 - The waiting room lesson: the AWS page describing one was gone, so the idea is explained as common practice, without a source.
 - Every timing, price and visitor count is an invented example, and the site says so.
 - The machine cards and tips also contain common engineering advice that was not matched to a source sentence by sentence.
+- Capacities, prices and times in the "Build it yourself" exercises are invented for practice, and the page says so.

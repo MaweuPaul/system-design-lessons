@@ -1,15 +1,17 @@
 import {AnimatePresence, motion} from 'motion/react';
-import {groups, lessons, levelOf} from '../lessons/index.js';
+import {groups} from '../lessons/index.js';
 import Icon from './Icon.jsx';
+import Search from './Search.jsx';
 
 const Logo = () => <svg className="logo" viewBox="-16 -17 32 34" aria-hidden="true"><path className="l1" d="M0-16 15-8 0 0-15-8z" /><path className="l2" d="M-15-8 0 0v16l-15-8z" /><path className="l3" d="M15-8 0 0v16l15-8z" /></svg>;
 
-export default function Header({lesson, seen, open, setOpen}) {
+export default function Header({lesson, inside, seen, open, setOpen}) {
   return <header>
     <div className="bar">
       <a className="brand" href="#home"><Logo /> System design lessons</a>
-      {lesson && <span className="where">{levelOf(lesson)} · Lesson {lessons.indexOf(lesson) + 1} of {lessons.length}</span>}
-      <button aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /> All lessons</button>
+      <Search />
+      <a className="make" href="#build-1"><Icon name="tools" /> Build</a>
+      <button className={inside ? 'inside-menu' : ''} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} /> All lessons</button>
     </div>
     <AnimatePresence>
       {open && <motion.nav id="menu" aria-label="Lessons" initial={{height: 0, opacity: 0}} animate={{height: 'auto', opacity: 1}} exit={{height: 0, opacity: 0}} transition={{duration: 0.28, ease: 'easeOut'}}>

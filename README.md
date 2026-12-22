@@ -4,6 +4,7 @@
 
 | Folder | What is in it |
 | --- | --- |
+| `src/build` | The "Build it yourself" exercises: the tasks, the traffic simulator and the board |
 | `src/lessons` | One file per lesson. `index.js` explains the format and sets the menu order; `guides.js` holds the explanations, key words and sources; `machines.js` holds the mini lesson behind each machine and `inside.js` its animation |
 | `src/pages` | The home page and the lesson page |
 | `src/stage` | The diagram: `objects.jsx` draws the machines, `iso.jsx` the 3D shapes, `Stage.jsx` moves the messages, `City.jsx` is the home page picture |

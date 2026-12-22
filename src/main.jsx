@@ -6,6 +6,8 @@ import './styles/guide.css';
 import './styles/stage.css';
 import './styles/objects.css';
 import './styles/home.css';
+import './styles/player.css';
+import './styles/build.css';
 
 const start = saved => createRoot(document.getElementById('root')).render(<App saved={saved} />);
 const hot = window.claude?.hot;

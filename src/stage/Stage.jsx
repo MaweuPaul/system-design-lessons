@@ -10,14 +10,14 @@ const CROWD = [0, 1, 2, 3, 4, 5, 6];
 const lower = s => s.replace(/^./, c => c.toLowerCase());
 const ease = t => { const r = Math.max(0, Math.min(1, t)); return r * r * (3 - 2 * r); };
 
-export default function Stage({lesson, flow, playing, speed, runKey, calm, party, onPick, picked, children, cur, goTo, readTime, onEnd, ended}) {
-  const box = useRef(), trail = useRef(), bubble = useRef(), dots = useRef([]), held = useRef(0), over = useRef(false), fill = useRef();
+export default function Stage({lesson, flow, playing, speed, runKey, calm, party, onPick, picked, children, top, fill, readTime, onEnd, ended}) {
+  const box = useRef(), trail = useRef(), bubble = useRef(), dots = useRef([]), held = useRef(0), over = useRef(false);
   const [narrow, setNarrow] = useState(innerWidth < 600);
   const [at, setAt] = useState({hop: 0, landed: false});
   const v = view(narrow), pos = k => place(lesson.nodes[k][1], narrow);
 
   useEffect(() => {
-    const ro = new ResizeObserver(() => setNarrow(box.current.clientWidth < 560));
+    const ro = new ResizeObserver(() => setNarrow(box.current.clientWidth < 470));
     ro.observe(box.current);
     return () => ro.disconnect();
   }, []);
@@ -66,6 +66,7 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
   const target = now && pos(now[1]), order = Object.entries(lesson.nodes).sort((a, b) => pos(a[0])[1] - pos(b[0])[1]);
   return (
     <div id="stage" ref={box} className={playing || ended ? '' : 'paused'}>
+      <div className="head">{top}<div id="ctl">{children}</div></div>
       <svg viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} role="group" aria-label={'Diagram: ' + Object.values(lesson.nodes).map(n => n[0]).join(', ')}>
         <path d={GRID} className="grid" />
         {lesson.links.map(([a, b]) => {
@@ -91,9 +92,8 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
           </motion.g>
         </g>}
       </svg>
-      <p id="tip">Click any machine to learn about it</p>
-      <div id="timeline" role="group" aria-label="Steps in this lesson">{lesson.steps.map((s, i) => <button key={lesson.id + i} onClick={() => goTo(i)} title={`${i + 1}. ${s.t}`} aria-label={`Play step ${i + 1}: ${s.t}`} aria-current={i === cur ? 'step' : undefined}><i><b key={i === cur ? 'now' : 'rest'} ref={i === cur ? fill : null} style={{transform: `scaleX(${i < cur ? 1 : 0})`}} /></i></button>)}</div>
-      <div id="ctl"><p id="cap">{now ? `${lesson.nodes[now[0]][0]} to ${lower(lesson.nodes[now[1]][0])}` : 'Nothing sent yet'}</p>{children}</div>
+      <div className="foot"><p id="cap">{now ? `${lesson.nodes[now[0]][0]} to ${lower(lesson.nodes[now[1]][0])}` : 'Nothing sent yet'}</p><p id="tip">Click any machine to learn about it</p>
+        <ul aria-label="Colours">{[['#2563eb', 'request'], ['#08805a', 'answer'], ['#d9480f', 'slow or crowded'], ['#2a3350', 'failed']].map(([c, t]) => <li key={t}><i style={{background: c}} />{t}</li>)}</ul></div>
     </div>
   );
 }
