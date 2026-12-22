@@ -1,0 +1,23 @@
+const old = n => [['Old versions', n, n > 20000]];
+
+export default {
+  id: 'versions', name: 'Reading while others write', title: 'Everyone reads, and nobody waits',
+  intro: 'A report runs for five minutes while orders keep pouring in. The numbers in it still add up. How can that be?',
+  max: 180000, unit: '', wait: 'Old versions that must be kept', foot: 'Example: ten changes each second.',
+  nodes: {rep: ['Long report', 'nw', 'cards'], app: ['Shop server', 'sw', 'rack'], db: ['Database', 'c', 'disk'], ver: ['Versions of a row', 'ne', 'layers', 'versions'], vac: ['Cleaner', 'e', 'funnel', 'vacuum'], wal: ['Diary on disk', 'se', 'tape', 'changelog']},
+  links: [['rep', 'db'], ['app', 'db'], ['db', 'ver'], ['db', 'wal'], ['ver', 'vac']],
+  lab: {
+    controls: [['c', 'Changes each second', 1, 50, 1, 10, ''], ['m', 'The report stays open for', 1, 60, 1, 5, ' min']],
+    run: v => { const n = v.c * v.m * 60; return {time: old(n), flow: [['rep', 'db', 'Begin the report', 'ask'], ['app', 'db', `${v.c} changes a second`, 'rush'], ['db', 'ver', 'New versions', 'rush'], ['vac', 'ver', 'May I clean up?', 'ask'], ['ver', 'vac', 'Not yet', 'fail']], say: `${n.toLocaleString('en')} old versions must stay until the report is finished.${v.m > 30 ? ' Run it on a copy, or in smaller parts.' : ''}`}; },
+  },
+  steps: [
+    {t: 'The polite way is slow', b: 'The report wants to read all orders. If it locked them, no one could buy anything for five minutes. If it did not, it might count half of an order that is just being changed.', n: 'Both are bad. So databases such as PostgreSQL do something cleverer.', flow: [['rep', 'db', 'Nobody move!', 'ask'], ['app', 'db', 'Order 1042', 'slow'], ['db', 'app', 'Locked', 'fail']], time: []},
+    {t: 'Never overwrite', b: 'When a price changes from 20 to 25, the database does not rub out the 20. It writes a new version of the row next to it and notes who made it.', n: 'This is called MVCC: control by keeping many versions.', flow: [['app', 'db', 'Lamp: 25 now', 'ask'], ['db', 'ver', 'Add a version: 25', 'ask'], ['ver', 'db', '20 is still here', 'reply']], time: old(1)},
+    {t: 'Each reader has its own moment', b: 'The report began at 12:00, so it sees everything as it was at 12:00. The new price is there, but not for the report. Someone who starts now sees 25.', n: 'Reading never blocks writing, and writing never blocks reading. Two writers of the same row still have to queue.', flow: [['rep', 'db', 'Price at 12:00?', 'ask'], ['ver', 'db', '20', 'reply'], ['db', 'rep', '20', 'reply'], ['app', 'db', 'Price now?', 'ask'], ['db', 'app', '25', 'reply']], time: old(3000)},
+    {t: 'The diary comes first', b: 'Before the database says “saved”, it writes the change into a diary on disk. The big tables can follow later. Adding one line to a diary is much quicker than updating many places.', n: 'This is write-ahead logging, or WAL. You find it in nearly every serious database.', flow: [['app', 'db', 'Order 1042', 'ask'], ['db', 'wal', 'Noted: order 1042', 'ask'], ['wal', 'db', 'On disk', 'reply'], ['db', 'app', 'Saved', 'reply']], time: old(3000)},
+    {t: 'Crash, and no harm done', b: 'The power fails before the tables were updated. After the restart, the database reads the diary and does what was missing. Every order that was “saved” is there.', n: 'The same diary feeds live copies and the kind of backup that can go back to any minute.', flow: [['db', 'app', 'Power cut', 'fail'], ['wal', 'db', 'Order 1042 was missing', 'rush'], ['db', 'app', 'Back. All there.', 'reply']], time: []},
+    {t: 'Someone has to clean up', b: 'After a while there are many old versions that nobody can see any more. A cleaner goes round and marks their space as free, so that new rows can use it.', n: 'In PostgreSQL it is called vacuum and runs by itself. The file does not usually get smaller, but it stops growing.', flow: [['vac', 'ver', 'Does anyone need 20?', 'ask'], ['ver', 'vac', 'No. Take it', 'reply'], ['db', 'ver', 'New row in the gap', 'ask']], time: old(3000)},
+    {t: 'The report that never ended', b: 'Someone starts a transaction on Friday and goes home. The cleaner may not remove anything that it might still look at. By Monday the table has swollen, and everything is slower.', n: 'Set a time limit for idle transactions. This is one of the most common troubles in a busy database.', flow: [['rep', 'db', 'Begin…', 'slow'], ['app', 'db', 'Millions of changes', 'rush'], ['vac', 'ver', 'May I now?', 'ask'], ['ver', 'vac', 'Still in use', 'fail']], time: old(180000)},
+    {t: 'Try it yourself', b: 'Change how busy the shop is and how long the report stays open.', n: 'Short transactions keep a database healthy.', lab: 1},
+  ],
+};

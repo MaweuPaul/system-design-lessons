@@ -38,6 +38,14 @@ import locks from './locks.js';
 import backups from './backups.js';
 import notify from './notifications.js';
 import together from './shared-document.js';
+import kafka from './kafka.js';
+import redis from './redis.js';
+import versions from './versions.js';
+import storage from './storage.js';
+import quorum from './quorum.js';
+import clocks from './clocks.js';
+import bigdata from './big-data.js';
+import aichat from './ai-chat.js';
 import monolith from './monolith.js';
 import micro from './microservices.js';
 import split from './splitting.js';
@@ -59,6 +67,8 @@ export const groups = [
   ['Intermediate', 'Staying correct', [outbox, saga, consensus]],
   ['Intermediate', 'On a bad day', [overload, partition, backups]],
   ['Design it', 'Put it all together', [short, chat, notify, feed, ticket, video, ride, together]],
+  ['Advanced', 'Open the box', [kafka, redis, versions, storage]],
+  ['Advanced', 'Many machines, one answer', [quorum, clocks, bigdata, aichat]],
 ];
 export const lessons = groups.flatMap(g => g[2]);
 export const levelOf = lesson => groups.find(g => g[2].includes(lesson))[0];

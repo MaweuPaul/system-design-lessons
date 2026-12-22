@@ -7,9 +7,10 @@ const LEVELS = {
   Beginner: 'No experience needed. Follow a small online shop as it grows.',
   Intermediate: 'Split the shop up, spread its data and keep it all correct.',
   'Design it': 'Eight well-known systems, built from everything you have learned.',
+  Advanced: 'Open the box, and see how Kafka, Redis, databases and AI chats work inside.',
 };
 // The object that stands for each lesson.
-const FACE = {buy: 'screen', index: 'cards', cache: 'chip', balance: 'turntable', edge: 'globe', copies: 'disk', limit: 'gate', breaker: 'switch', login: 'card', monitor: 'cards', monolith: 'rack', micro: 'turntable', split: 'crowd', data: 'disk', shard: 'disk', ring: 'chip', stream: 'list', outbox: 'mail', saga: 'switch', consensus: 'rack', short: 'globe', chat: 'mail', feed: 'list', ticket: 'crowd', api: 'screen', files: 'crate', release: 'turntable', overload: 'gate', ids: 'stamp', partition: 'globe', video: 'film', ride: 'car', dns: 'book', queue: 'mail', container: 'ship', search: 'lens', lock: 'padlock', backup: 'vault', notify: 'bell', together: 'paper'};
+const FACE = {buy: 'screen', index: 'cards', cache: 'chip', balance: 'turntable', edge: 'globe', copies: 'disk', limit: 'gate', breaker: 'switch', login: 'card', monitor: 'cards', monolith: 'rack', micro: 'turntable', split: 'crowd', data: 'disk', shard: 'disk', ring: 'chip', stream: 'list', outbox: 'mail', saga: 'switch', consensus: 'rack', short: 'globe', chat: 'mail', feed: 'list', ticket: 'crowd', api: 'screen', files: 'crate', release: 'turntable', overload: 'gate', ids: 'stamp', partition: 'globe', video: 'film', ride: 'car', dns: 'book', queue: 'mail', container: 'ship', search: 'lens', lock: 'padlock', backup: 'vault', notify: 'bell', together: 'paper', kafka: 'tape', redis: 'chip', versions: 'layers', storage: 'funnel', quorum: 'disk', clocks: 'clock', bigdata: 'cards', aichat: 'brain'};
 
 export default function Home({seen, go, calm}) {
   const done = l => Math.min(seen[l.id] || 0, l.steps.length), started = lessons.some(done), next = lessons.find(l => done(l) < l.steps.length) || lessons[0];

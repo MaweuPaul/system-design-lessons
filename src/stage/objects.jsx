@@ -159,4 +159,35 @@ const Paper = () => <>
   {[['#d9480f', -10, -26, 'penA'], ['#1fb57f', 12, -12, 'penB']].map(([c, x, y, k]) => <g key={k} className={k}><path transform={`translate(${x} ${y})`} d="M0 0-3-22 13-9 5-7z" fill={c} stroke="#fff" strokeWidth="1.5" /></g>)}
 </>;
 
-export const OBJECTS = {book: Book, ship: Ship, lens: Lens, padlock: Padlock, vault: Vault, bell: Bell, paper: Paper, crate: Crate, film: Film, car: Car, map: Map3d, stamp: Stamp, screen: Screen, rack: Rack, disk: Disk, card: Card, list: List, mail: Mail, chip: Chip, turntable: Turntable, globe: Globe, gate: Gate, cards: Cards, switch: Switch, crowd: Crowd};
+const Tape = () => <>
+  <Box z={10} w={62} d={34} h={7} c={INK} />
+  {[-22, -7, 8].map((x, i) => <Box key={x} x={x} z={17} w={12} d={24} h={11} c={i % 2 ? PALE : BLUE} />)}
+  <g className="append"><Box x={23} z={17} w={12} d={24} h={11} c={SUN} /></g>
+</>;
+
+const Clock = () => <>
+  <Drum z={10} r={24} h={6} c={PALE} />
+  <g transform="translate(0 -40)"><circle cx="3" cy="2" r="26" fill="#1d4fd0" /><circle r="26" fill="#2563eb" /><circle r="21" fill="#fff" />
+    {Array.from({length: 12}, (_, i) => <path key={i} d="M0-18v-2" stroke="#8b97b5" strokeWidth="2" transform={`rotate(${i * 30})`} />)}
+    <path className="hour" d="M0 2v-11" stroke="#2a3350" strokeWidth="4" strokeLinecap="round" /><path className="minute" d="M0 3v-19" stroke="#d9480f" strokeWidth="2.5" strokeLinecap="round" /><circle r="3" fill="#2a3350" /></g>
+</>;
+
+const Layers = () => <>
+  {[0, 1, 2].map(i => <Box key={i} z={10 + i * 11} w={54} d={48} h={7} c={[BLUE, PALE, BLUE][i]} />)}
+  <g className="drop"><Box z={43} w={54} d={48} h={7} c={SUN} /></g>
+</>;
+
+const Funnel = () => <>
+  <Box z={10} w={44} d={40} h={9} c={INK} />
+  {[-15, 0, 14].map((x, i) => <rect key={x} className="grain" style={{animationDelay: `${i * 0.4}s`}} x={x - 4} y="-84" width="8" height="8" rx="2" fill={['#1fb57f', '#fbbf24', '#d9480f'][i]} />)}
+  <path d="M-28-58a28 12 0 0 0 56 0L7-32v14h-14v-14z" fill="#2563eb" /><path d="M10-47 28-58 7-32v14H1v-15z" fill="#1d4fd0" /><ellipse cy="-58" rx="28" ry="12" fill="#93c0fb" /><ellipse cy="-57" rx="21" ry="8" fill="#1d4fd0" />
+</>;
+
+const BRAIN = [[0, -66], [-20, -54], [20, -54], [-20, -32], [20, -32], [0, -22], [0, -44]];
+const Brain = () => <>
+  <Drum z={10} r={26} h={6} c={INK} />
+  <g className="hover"><path d={[[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5], [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5]].map(([a, b]) => `M${BRAIN[a]}L${BRAIN[b]}`).join('')} stroke="#93c0fb" strokeWidth="3" />
+    {BRAIN.map(([x, y], i) => <circle key={i} className="think" style={{animationDelay: `${i * 0.23}s`}} cx={x} cy={y} r={i === 6 ? 9 : 6.5} fill={i === 6 ? '#1fb57f' : '#2563eb'} />)}</g>
+</>;
+
+export const OBJECTS = {tape: Tape, clock: Clock, layers: Layers, funnel: Funnel, brain: Brain, book: Book, ship: Ship, lens: Lens, padlock: Padlock, vault: Vault, bell: Bell, paper: Paper, crate: Crate, film: Film, car: Car, map: Map3d, stamp: Stamp, screen: Screen, rack: Rack, disk: Disk, card: Card, list: List, mail: Mail, chip: Chip, turntable: Turntable, globe: Globe, gate: Gate, cards: Cards, switch: Switch, crowd: Crowd};

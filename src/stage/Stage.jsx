@@ -10,10 +10,10 @@ const CROWD = [0, 1, 2, 3, 4, 5, 6];
 const lower = s => s.replace(/^./, c => c.toLowerCase());
 const ease = t => { const r = Math.max(0, Math.min(1, t)); return r * r * (3 - 2 * r); };
 
-export default function Stage({lesson, flow, playing, speed, runKey, calm, party, onPick, picked, children}) {
-  const box = useRef(), trail = useRef(), bubble = useRef(), dots = useRef([]), held = useRef(0);
+export default function Stage({lesson, flow, playing, speed, runKey, calm, party, onPick, picked, children, cur, goTo, readTime, onEnd, ended}) {
+  const box = useRef(), trail = useRef(), bubble = useRef(), dots = useRef([]), held = useRef(0), over = useRef(false), fill = useRef();
   const [narrow, setNarrow] = useState(innerWidth < 600);
-  const [at, setAt] = useState({hop: 0, landed: false, loop: 0});
+  const [at, setAt] = useState({hop: 0, landed: false});
   const v = view(narrow), pos = k => place(lesson.nodes[k][1], narrow);
 
   useEffect(() => {
@@ -22,18 +22,22 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
     return () => ro.disconnect();
   }, []);
   useEffect(() => {
+    over.current = false;
     held.current = calm ? 600 : 0; // with reduced motion, rest halfway along the first hop
-    setAt({hop: 0, landed: false, loop: 0});
+    setAt({hop: 0, landed: false});
   }, [runKey, calm]);
 
   const hop = Math.min(at.hop, flow.length - 1), now = flow[hop], look = KINDS[now?.[3]];
   const size = narrow ? 14 : 16, bw = now ? now[2].length * size * 0.54 + 26 : 0;
 
   useAnimationFrame((_, dt) => {
+    // Each step plays once. In a whole lesson it also waits until there was time to read.
+    const total = Math.max(lengthOf(flow), readTime);
+    if (playing && !over.current) held.current = Math.min(total, held.current + Math.min(100, dt) * speed);
+    if (fill.current) fill.current.style.transform = `scaleX(${held.current / total})`;
+    if (held.current >= total && !over.current) { over.current = true; onEnd(); }
     if (!flow.length || !trail.current) return;
-    if (playing) held.current += Math.min(100, dt) * speed;
-    const total = lengthOf(flow);
-    let e = held.current % total, i = 0;
+    let e = held.current, i = 0;
     while (i < flow.length - 1 && e >= travel(flow[i][3]) + REST) e -= travel(flow[i++][3]) + REST;
     const [a, b, , kind] = flow[i], A = pos(a), B = pos(b), r = Math.min(1, e / travel(kind));
     const on = (t, side = 0) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + side];
@@ -50,8 +54,8 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
     trail.current.setAttribute('d', `M${A}L${x} ${y}`);
     const half = bw / 2 + 6;
     bubble.current.setAttribute('transform', `translate(${Math.max(v.x + half, Math.min(v.x + v.w - half, x))} ${Math.max(v.y + 20, y - (narrow ? 62 : 84))})`);
-    const loop = Math.floor(held.current / total), landed = r === 1;
-    if (i !== at.hop || landed !== at.landed || loop !== at.loop) setAt({hop: i, landed, loop});
+    const landed = r === 1;
+    if (i !== at.hop || landed !== at.landed) setAt({hop: i, landed});
   });
 
   const state = k => {
@@ -61,7 +65,7 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
   };
   const target = now && pos(now[1]), order = Object.entries(lesson.nodes).sort((a, b) => pos(a[0])[1] - pos(b[0])[1]);
   return (
-    <div id="stage" ref={box} className={playing ? '' : 'paused'}>
+    <div id="stage" ref={box} className={playing || ended ? '' : 'paused'}>
       <svg viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} role="group" aria-label={'Diagram: ' + Object.values(lesson.nodes).map(n => n[0]).join(', ')}>
         <path d={GRID} className="grid" />
         {lesson.links.map(([a, b]) => {
@@ -70,7 +74,7 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
         })}
         {now && <>
           <path ref={trail} stroke={look.fill} strokeWidth="5" strokeLinecap="round" fill="none" />
-          {at.landed && [0, 1].map(i => <motion.ellipse key={`${runKey}-${at.loop}-${hop}-${i}`} cx={target[0]} cy={target[1] + 8} fill="none" stroke={look.fill} strokeWidth="4"
+          {at.landed && [0, 1].map(i => <motion.ellipse key={`${runKey}-${hop}-${i}`} cx={target[0]} cy={target[1] + 8} fill="none" stroke={look.fill} strokeWidth="4"
             initial={{rx: 50, ry: 25, opacity: 1}} animate={{rx: narrow ? 95 : 150, ry: narrow ? 47 : 75, opacity: 0}} transition={{duration: 0.9, delay: i * 0.16, ease: 'easeOut'}} />)}
           {CROWD.toReversed().map(n => <g key={n} ref={g => { dots.current[n] = g; }}>
             {n === 0 && now[3] === 'slow' && <ellipse className="halo" rx="16" ry="8" fill="#d9480f" />}
@@ -78,16 +82,17 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
           </g>)}
         </>}
         {order.map(([k, n], i) => <Block key={lesson.id + k} node={n} at={pos(k)} order={i} narrow={narrow} state={state(k)} picked={k === picked} onPick={() => onPick(k)} />)}
-        {now && at.landed && !calm && <Arrival key={`${runKey}-${at.loop}-${hop}`} kind={now[3]} x={target[0]} y={target[1]} color={look.fill} />}
+        {now && at.landed && !calm && <Arrival key={`${runKey}-${hop}`} kind={now[3]} x={target[0]} y={target[1]} color={look.fill} />}
         {party && !calm && <Confetti key={party} view={v} />}
         {now && <g ref={bubble} className="bubble">
-          <motion.g key={`${runKey}-${at.loop}-${hop}`} initial={{scale: 0.5, opacity: 0}} animate={{scale: 1, opacity: 1}} transition={{type: 'spring', stiffness: 420, damping: 20}}>
+          <motion.g key={`${runKey}-${hop}`} initial={{scale: 0.5, opacity: 0}} animate={{scale: 1, opacity: 1}} transition={{type: 'spring', stiffness: 420, damping: 20}}>
             <path d="M-7 13h14L0 23z" fill={look.fill} /><rect x={-bw / 2} y="-16" width={bw} height="32" rx="8" fill={look.fill} />
             <text textAnchor="middle" y={size * 0.35} fontSize={size} fontWeight="600" fill="#fff">{now[2]}</text>
           </motion.g>
         </g>}
       </svg>
       <p id="tip">Click any machine to learn about it</p>
+      <div id="timeline" role="group" aria-label="Steps in this lesson">{lesson.steps.map((s, i) => <button key={lesson.id + i} onClick={() => goTo(i)} title={`${i + 1}. ${s.t}`} aria-label={`Play step ${i + 1}: ${s.t}`} aria-current={i === cur ? 'step' : undefined}><i><b key={i === cur ? 'now' : 'rest'} ref={i === cur ? fill : null} style={{transform: `scaleX(${i < cur ? 1 : 0})`}} /></i></button>)}</div>
       <div id="ctl"><p id="cap">{now ? `${lesson.nodes[now[0]][0]} to ${lower(lesson.nodes[now[1]][0])}` : 'Nothing sent yet'}</p>{children}</div>
     </div>
   );

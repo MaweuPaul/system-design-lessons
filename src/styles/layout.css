@@ -16,7 +16,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 24px;padding-bloc
 #panel,#wait,#stage{border-radius:24px}#panel,#wait{background:var(--card);border:1px solid var(--line)}#stage{background:linear-gradient(170deg,#d3e4ff,#ebf3ff)}
 #panel{padding:28px;display:flex;flex-direction:column}
 #text{min-height:350px}#text h2{margin-top:4px}#text p{color:var(--soft)}#count{color:var(--accent);font-weight:600}
-.ticks{display:flex;gap:5px;margin-bottom:18px}.ticks i{flex:1;height:5px;border-radius:3px;background:var(--mid);transition:background .3s}.ticks .full{background:#2563eb}
 #text .note{display:flex;gap:12px;background:var(--sun);color:var(--ink);font-size:16px;padding:16px 18px;border-radius:16px;margin-top:18px}.note .icon{color:#8f4a00;margin-top:2px}
 #panel nav{display:flex;gap:10px;margin-top:22px}.hint{margin-top:12px}
 #next,.go{background:#2563eb;border:0;color:#fff}#next:hover:not(:disabled),.go:hover:not(:disabled){background:#1d4fd0}

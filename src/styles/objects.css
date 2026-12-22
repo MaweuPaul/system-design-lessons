@@ -34,3 +34,8 @@
 .ring{animation:ringing 2.6s ease-in-out infinite;transform-origin:0 -62px}.on .ring{animation-duration:.7s}@keyframes ringing{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(9deg)}20%,40%{transform:rotate(-9deg)}}
 .waves{animation:glow 1.3s ease-in-out infinite}
 .penA{animation:pen 3s ease-in-out infinite}.penB{animation:pen 3.7s ease-in-out -1s infinite reverse}@keyframes pen{0%,100%{transform:translate(-9px,-4px)}50%{transform:translate(10px,5px)}}
+.append{animation:append 2.8s ease-out infinite}.on .append{animation-duration:1s}@keyframes append{0%{transform:translate(22px,11px);opacity:0}35%,85%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.hour{animation:spin 48s linear infinite}.minute{animation:spin 6s linear infinite}.on .minute{animation-duration:1.5s}
+.drop{animation:drop 3.4s ease-in infinite}.on .drop{animation-duration:1.3s}@keyframes drop{0%{transform:translateY(-26px);opacity:0}40%,85%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.grain{animation:grain 1.8s ease-in infinite}.on .grain{animation-duration:.9s}@keyframes grain{0%{transform:none;opacity:0}20%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+.think{animation:glow 1.6s ease-in-out infinite}.on .think{animation-duration:.7s}

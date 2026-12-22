@@ -5,7 +5,6 @@ const rise = delay => ({initial: {opacity: 0, y: 14}, animate: {opacity: 1, y: 0
 
 export default function StepPanel({id, step, cur, total, dir, nextLabel, back, next, children}) {
   return <section id="panel">
-    <div className="ticks" aria-hidden="true">{Array.from({length: total}, (_, i) => <i key={i} className={i <= cur ? 'full' : ''} />)}</div>
     <div id="text" aria-live="polite">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={`${id}-${cur}`} initial={{opacity: 0, x: 28 * dir}} animate={{opacity: 1, x: 0}} exit={{opacity: 0, x: -28 * dir}} transition={{duration: 0.18}}>
@@ -17,6 +16,6 @@ export default function StepPanel({id, step, cur, total, dir, nextLabel, back, n
       </AnimatePresence>
     </div>
     <nav aria-label="Steps"><button disabled={!cur} onClick={back}>Back</button><button id="next" onClick={next}><span>{nextLabel}</span><Icon name="next" /></button></nav>
-    <small className="hint">Arrow keys change step, R replays, Space pauses.</small>
+    <small className="hint">Arrow keys change step, R plays the step again, Space pauses.</small>
   </section>;
 }
