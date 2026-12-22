@@ -1,0 +1,25 @@
+// 900 events arrive each second; one reader handles 400. Backlog after a minute.
+const behind = readers => { const n = Math.max(0, 900 - 400 * readers) * 60; return n ? [['Unread', n, 1]] : []; };
+const sold = ['you', 'log', 'Order 1042 was paid', 'ask'];
+
+export default {
+  id: 'stream', name: 'Event streams', title: 'Say it once, let everyone listen',
+  intro: 'An order matters to receipts, stock and reports. Write it down once, and let each of them read at their own pace.',
+  max: 30000, unit: '', wait: 'Unread stock events after a minute', foot: 'Example: 900 events arrive each second and one reader handles 400.',
+  nodes: {you: ['Shop server', 'sw', 'rack'], log: ['Event log', 'c', 'list', 'log'], rep: ['Reports', 'nw', 'cards', 'reader'], mail: ['Receipts', 'ne', 'mail'], s1: ['Stock reader 1', 'se', 'rack', 'reader'], s2: ['Stock reader 2', 'e', 'rack', 'reader']},
+  links: [['you', 'log'], ['rep', 'log'], ['log', 'mail'], ['log', 's1'], ['log', 's2']],
+  lab: {
+    controls: [['parts', 'Partitions in the log', 1, 6, 1, 1, ''], ['readers', 'Stock readers', 1, 6, 1, 3, '']],
+    run: v => { const active = Math.min(v.parts, v.readers), idle = v.readers - active, t = behind(active); return {time: t, flow: [['you', 'log', '900 events a second', 'rush'], ['log', 's1', 'Partition 1', 'ask'], active > 1 ? ['log', 's2', 'Partition 2', 'ask'] : ['log', 's2', 'Nothing for you', 'fail']], say: `${active} ${active === 1 ? 'reader is' : 'readers are'} working${idle ? ` and ${idle} idle` : ''}. ${t.length ? 'They fall further behind every second.' : 'They keep up.'}`}; },
+  },
+  steps: [
+    {t: 'Telling everyone yourself', b: 'After each order, the server calls receipts, stock and reports in turn. If reports are slow, everything waits. Adding a fourth listener means changing the server.', n: 'The sender should not need to know who is interested. Notice when yours does.', flow: [['you', 'log', 'Tell receipts', 'ask'], ['log', 'mail', 'Paid: 1042', 'ask'], ['you', 'log', 'Tell reports', 'ask'], ['log', 'rep', 'Paid: 1042', 'slow']], time: []},
+    {t: 'Write it in a log', b: 'The server adds one line to a log: order 1042 was paid. Everyone interested reads the log for themselves. The server is done after one short write.', n: 'Unlike a queue, reading does not remove the line. Each listener sees every event, and a new one can start from the beginning.', flow: [sold, ['log', 'mail', 'Paid: 1042', 'reply'], ['log', 's1', 'Paid: 1042', 'reply'], ['log', 'rep', 'Paid: 1042', 'reply']], time: []},
+    {t: 'Everyone keeps a bookmark', b: 'Each listener remembers how far it has read. If reports are switched off for an hour, they carry on from their bookmark and catch up. Nobody else notices.', n: 'The bookmark is called an offset. Logs are kept for a set time, so a listener must return before its page is thrown away.', flow: [['rep', 'log', 'I stopped at line 5,310', 'ask'], ['log', 'rep', 'Lines 5,311 onwards', 'rush']], time: []},
+    {t: 'One reader falls behind', b: 'The shop grows to 900 events a second. The stock reader manages 400. After one minute it has 30,000 unread events, and the number keeps climbing.', n: 'Watch how far behind each reader is. It is the best early warning a stream gives you.', flow: [['you', 'log', '900 events a second', 'rush'], ['log', 's1', 'More than I can read', 'rush']], time: behind(1)},
+    {t: 'Split the log into partitions', b: 'Cut the log into parallel lanes, called partitions, and let several stock readers share them. Each lane has exactly one stock reader. Three readers can handle 1,200 events a second.', n: 'You cannot use more readers than lanes; the extras sit idle. The diagram shows two of the three readers.', flow: [['you', 'log', '900 events a second', 'rush'], ['log', 's1', 'Partition 1', 'ask'], ['log', 's2', 'Partition 2', 'ask']], time: behind(3)},
+    {t: 'Order holds only within a lane', b: 'If “paid” and “cancelled” for one order land in different lanes, they may be read in the wrong order. Put everything about one order in the same lane, by using the order number to choose it.', n: 'Ask which events must stay in order. It is rarely all of them.', flow: [['you', 'log', '1042 paid, lane 1', 'ask'], ['you', 'log', '1042 cancelled, lane 1', 'ask'], ['log', 's1', 'Paid, then cancelled', 'reply']], time: behind(3)},
+    {t: 'What if a reader crashes?', b: 'Reader 1 lowers the stock, then crashes before moving its bookmark. Its replacement starts from the old bookmark and handles the same event again.', n: 'This is called at-least-once delivery. Note which events you have already handled, so a repeat does no harm.', flow: [['log', 's1', 'Paid: 1042', 'ask'], ['s1', 'log', 'Crashed before saving', 'fail'], ['log', 's2', 'Paid: 1042, again', 'ask'], ['s2', 'log', 'Seen it, skipping', 'reply']], time: behind(3)},
+    {t: 'Try it yourself', b: 'Three readers and one partition: why is it still slow? Fix it.', n: 'Partitions set the upper limit. Start with a few more than you need today.', lab: 1},
+  ],
+};

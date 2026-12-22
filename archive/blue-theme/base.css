@@ -1,0 +1,12 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d26);--ink:light-dark(#12123a,#f3f4ff);--soft:light-dark(#54557c,#a9aed6);--line:light-dark(#d9dcf2,#2c3063);--stage:light-dark(#2438e6,#171d78);--card:light-dark(#fff,#0f1233);--tint:light-dark(#eceffe,#1b2055);--blue:light-dark(#2438e6,#9aa6ff);--sun:#ffd23f;--red:#ff7a59;--dark:#12123a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand,#ms,.label,button{font-family:Gabarito,Figtree,system-ui,sans-serif}
+h1,h2{font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(34px,4.2vw,52px)}h2{font-size:32px}p{margin:12px 0 0}small{font-size:14px}
+button{font-size:17px;font-weight:600;min-height:46px;border-radius:10px;border:2px solid var(--line);background:none;color:inherit;padding:0 16px;cursor:pointer;transition:transform .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+:is(button,a,input):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

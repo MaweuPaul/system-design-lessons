@@ -1,0 +1,25 @@
+const time = (hash = 100) => [['Request', 40], ['Check password', hash, 1], ['Reply', 40]];
+const quick = [['Request', 40], ['Check pass', 1], ['Database', 20], ['Reply', 40]];
+const spell = h => (h < 1 ? `${Math.max(1, Math.round(h * 60))} minutes` : h < 48 ? `${Math.round(h)} hours` : `${Math.round(h / 24).toLocaleString('en')} days`);
+
+export default {
+  id: 'login', name: 'Logging in safely', title: 'How a site knows it is you',
+  intro: 'You type a password once, and the site recognises you on every page after that. See how, and where thieves try to get in.',
+  max: 580, wait: 'Ana has waited',
+  nodes: {you: ['Ana', 'sw', 'screen'], bad: ['A thief', 'nw', 'screen'], app: ['The site', 'c', 'rack'], db: ['User database', 'ne', 'disk'], pass: ['Visit passes', 'se', 'chip', 'session'], phone: ['Ana’s phone', 'e', 'card', 'factor']},
+  links: [['you', 'app'], ['bad', 'app'], ['app', 'db'], ['app', 'pass'], ['app', 'phone']],
+  lab: {
+    controls: [['ms', 'Work needed to check one password', 1, 500, 1, 100, ' ms']],
+    run: v => ({time: time(v.ms), flow: [['you', 'app', 'My password', 'ask'], ['app', 'you', 'Welcome', 'reply'], ['bad', 'app', '10 million guesses', 'rush']], say: `Ana waits ${v.ms} ms once. A thief who stole the list needs ${spell(v.ms * 1e4 / 3600)} for 10 million guesses, on a computer like yours.`}),
+  },
+  steps: [
+    {t: 'Ana logs in', b: 'Ana sends her name and password. The connection is encrypted, so people sharing her café wifi cannot read them. The site compares them with what it has saved.', n: 'The padlock in the browser means the connection is private. It does not mean the site is honest.', flow: [['you', 'app', 'Ana, my password', 'ask'], ['app', 'db', 'Find Ana', 'ask'], ['db', 'app', 'Ana’s record', 'reply'], ['app', 'you', 'Welcome', 'reply']], time: time()},
+    {t: 'The password itself is never saved', b: 'The site turns the password into a scrambled result, called a hash, and saves only that. You cannot turn a hash back. At login, the site scrambles what Ana typed and compares the two.', n: 'Use a method made for passwords, such as Argon2id. It is slow on purpose, so guessing is slow too.', flow: [['you', 'app', 'My password', 'ask'], ['app', 'db', 'Only the hash', 'ask'], ['db', 'app', 'It matches', 'reply']], time: time()},
+    {t: 'A little salt for everyone', b: 'If two people pick the same password, their hashes would look the same. So the site mixes a different random value into each one first. This is called a salt.', n: 'With salt, a thief cannot use a ready-made table of hashes and must attack each person separately.', flow: [['app', 'db', 'Ana: salt + hash', 'ask'], ['bad', 'app', 'I stole the list', 'ask'], ['app', 'bad', 'No passwords in it', 'fail']], time: time()},
+    {t: 'A pass for the visit', b: 'Ana should not type her password on every page. After login, the site gives her browser a long random pass, and remembers whose it is. The browser shows it with each request.', n: 'The pass is kept in a cookie. Mark it HttpOnly, so scripts cannot read it, and Secure, so it only travels encrypted.', flow: [['app', 'pass', 'New pass for Ana', 'ask'], ['app', 'you', 'Your pass', 'reply'], ['you', 'app', 'My orders? Here’s my pass', 'ask'], ['app', 'pass', 'Whose is this?', 'ask'], ['pass', 'app', 'Ana’s', 'reply']], time: quick},
+    {t: 'Knowing you is not enough', b: 'Ana is logged in. May she open order 1042? Only if it is hers. The site must check this on every request, on the server, and say no unless a rule says yes.', n: 'Hiding a button is not protection. Anyone can change the number in the address and try.', flow: [['bad', 'app', 'Show order 1042', 'ask'], ['app', 'db', 'Whose order is it?', 'ask'], ['db', 'app', 'Ana’s', 'reply'], ['app', 'bad', 'Not yours', 'fail']], time: quick},
+    {t: 'Text that pretends to be a command', b: 'A thief types a piece of database command into the name box. If the site glues it into its own command, the database may obey. This is SQL injection.', n: 'Send the command and the typed text separately, with parameterised queries. The text then stays just text.', flow: [['bad', 'app', 'Name: ’ OR 1=1', 'ask'], ['app', 'db', 'Find this odd name', 'ask'], ['db', 'app', 'Nobody has it', 'reply'], ['app', 'bad', 'Not found', 'fail']], time: quick},
+    {t: 'Ask for a second proof', b: 'The thief got Ana’s password from another site where she used it too. This site also asks for something only she has, such as her phone. The password alone is now useless.', n: 'OWASP, a respected security group, calls this by far the best defence against most password attacks.', flow: [['bad', 'app', 'Ana’s real password', 'ask'], ['app', 'phone', 'Is this you?', 'ask'], ['phone', 'app', 'No!', 'fail'], ['app', 'bad', 'Go away', 'fail']], time: time()},
+    {t: 'Try it yourself', b: 'Make checking a password slower or faster, and compare what Ana feels with what a thief feels.', n: 'Real thieves use much faster hardware than yours. That is why good methods also use a lot of memory.', lab: 1},
+  ],
+};

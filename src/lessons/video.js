@@ -1,0 +1,25 @@
+const Q = [[1, 'small'], [3, 'medium'], [6, 'large'], [16, 'huge']];
+const get = (mbit, speed) => { const s = +(6 * mbit / speed).toFixed(1); return [['Download', s, s > 6]]; };
+const play = ['you', 'edge', 'Piece 1, medium', 'ask'], piece = ['edge', 'you', 'Piece 1', 'reply'];
+
+export default {
+  id: 'video', name: 'A video site', title: 'Design a video site',
+  intro: 'Someone uploads a film, and a minute later people watch it on a big TV and on a phone in a train. How can both work?',
+  max: 12, unit: ' s', wait: 'Six seconds of film arrive in', foot: 'Sizes and speeds are examples. Above 6 seconds, the film stops and waits.',
+  nodes: {up: ['Film maker', 'nw', 'screen'], app: ['Video site', 'c', 'rack'], box: ['File storage', 'ne', 'crate'], enc: ['Film converters', 'e', 'film', 'encoder'], edge: ['Edge server', 'se', 'globe'], you: ['Viewer', 'sw', 'screen']},
+  links: [['up', 'app'], ['up', 'box'], ['app', 'box'], ['box', 'enc'], ['box', 'edge'], ['edge', 'you'], ['you', 'app']],
+  lab: {
+    controls: [['v', 'Speed of the connection', 1, 50, 1, 4, ' Mbit/s'], ['auto', 'Let the player choose the quality', false]],
+    run: v => { const [q, name] = v.auto ? Q.findLast(x => x[0] <= v.v * 0.8) || Q[0] : Q[2], t = get(q, v.v), bad = t[0][1] > 6; return {time: t, flow: [['you', 'edge', `Next piece, ${name}`, 'ask'], ['edge', 'you', bad ? 'Loading…' : `Piece, ${name}`, bad ? 'slow' : 'reply'], ['you', 'edge', 'And the next', 'ask']], say: bad ? 'It arrives more slowly than it plays, so the film keeps stopping.' : `The ${name} picture plays without stopping${q === 1 ? ', but it is not very sharp' : ''}.`}; },
+  },
+  steps: [
+    {t: 'What must it do?', b: 'People upload films. Other people watch them, on any device and any connection, and the film should start quickly and never stop. Watching happens far more often than uploading.', n: 'That one sentence already tells you to do the hard work once, at upload, and to make watching cheap.', flow: [['up', 'app', 'My new film', 'ask'], ['you', 'app', 'What can I watch?', 'ask'], ['app', 'you', 'This one', 'reply']], time: get(3, 10)},
+    {t: 'The upload goes to storage', b: 'The film goes straight to file storage in parts, just as you saw in the lesson on files. The site only remembers its title, its owner and where it is.', n: 'Show it as “being prepared” right away. People are patient when they can see progress.', flow: [['up', 'app', 'May I upload?', 'ask'], ['app', 'up', 'Yes, over there', 'reply'], ['up', 'box', 'Part after part', 'rush'], ['app', 'up', 'Being prepared…', 'reply']], time: get(3, 10)},
+    {t: 'Cut it into small pieces', b: 'The film is cut into pieces of a few seconds. You can start with the first piece at once, and jump to the middle without loading everything before it.', n: 'It also helps the converters. Many machines can each work on a different piece at the same time.', flow: [['box', 'enc', 'Pieces 1, 2, 3…', 'rush'], ['enc', 'box', 'Piece 1 ready', 'reply'], ['enc', 'box', 'Piece 2 ready', 'reply']], time: get(3, 10)},
+    {t: 'Every piece in several sizes', b: 'The converters make each piece in small, medium, large and huge. A list says which pieces exist in which quality. The player reads this list first.', n: 'Making these versions is called transcoding. The list is called a playlist or manifest.', flow: [['box', 'enc', 'Piece 1', 'ask'], ['enc', 'box', 'Small, medium', 'reply'], ['enc', 'box', 'Large, huge', 'reply'], ['enc', 'box', 'And the list', 'reply']], time: get(3, 10)},
+    {t: 'The player keeps choosing', b: 'The train enters a valley, and the connection gets slow. The player notices, and asks for the next piece in a smaller size. The picture is less sharp for a while, but the film goes on.', n: 'This is adaptive streaming. The choice is made in the player, piece by piece.', flow: [['you', 'edge', 'Piece 7, large', 'ask'], ['edge', 'you', 'Piece 7… slowly', 'slow'], ['you', 'edge', 'Piece 8, small', 'ask'], ['edge', 'you', 'Piece 8, quickly', 'reply']], time: get(1, 1.5)},
+    {t: 'Nearly everything comes from nearby', b: 'The pieces are ordinary files that never change. So edge servers can keep them. Popular films are sent from a server near you, and your storage is hardly touched.', n: 'Old films that hardly anyone watches can stay in storage. They are fetched when somebody asks.', flow: [play, ['edge', 'box', 'Piece 1, medium?', 'ask'], ['box', 'edge', 'Piece 1', 'reply'], piece, play, piece], time: get(3, 10)},
+    {t: 'How many people watched?', b: 'The player sends a small note now and then: “still watching, minute 4”. The notes go into a stream of events and are added up later. Nobody waits for the number.', n: 'The same notes show where films keep stopping, so you can repair it.', flow: [['you', 'app', 'Minute 4', 'ask'], ['you', 'app', 'Minute 5', 'ask'], ['app', 'up', '1,204 views', 'reply']], time: get(3, 10)},
+    {t: 'Try it yourself', b: 'Slow down the connection. Then let the player choose the quality.', n: 'A film that keeps playing beats a perfect picture that stops.', lab: 1},
+  ],
+};

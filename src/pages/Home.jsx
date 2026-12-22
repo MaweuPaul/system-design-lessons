@@ -1,0 +1,30 @@
+import {groups, lessons} from '../lessons/index.js';
+import City from '../stage/City.jsx';
+import Icon from '../components/Icon.jsx';
+import Thing from '../components/Thing.jsx';
+
+const LEVELS = {
+  Beginner: 'No experience needed. Follow a small online shop as it grows.',
+  Intermediate: 'Split the shop up, spread its data and keep it all correct.',
+  'Design it': 'Six well-known systems, built from everything you have learned.',
+};
+// The object that stands for each lesson.
+const FACE = {buy: 'screen', index: 'cards', cache: 'chip', balance: 'turntable', edge: 'globe', copies: 'disk', limit: 'gate', breaker: 'switch', login: 'card', monitor: 'cards', monolith: 'rack', micro: 'turntable', split: 'crowd', data: 'disk', shard: 'disk', ring: 'chip', stream: 'list', outbox: 'mail', saga: 'switch', consensus: 'rack', short: 'globe', chat: 'mail', feed: 'list', ticket: 'crowd', api: 'screen', files: 'crate', release: 'turntable', overload: 'gate', ids: 'stamp', partition: 'globe', video: 'film', ride: 'car'};
+
+export default function Home({seen, go, calm}) {
+  const done = l => Math.min(seen[l.id] || 0, l.steps.length), started = lessons.some(done), next = lessons.find(l => done(l) < l.steps.length) || lessons[0];
+  const open = (id, cur = 0) => { go(id, cur); scrollTo(0, 0); };
+  return <div id="home">
+    <section id="welcome"><div>
+      <h1>See how big websites really work</h1>
+      <p>Follow one click through servers, databases and queues. Step by step, in plain words, with moving 3D models.</p>
+      <div className="next"><button className="go big" onClick={() => open(next.id, Math.max(0, done(next) - 1))}>{started ? `Continue: ${next.name}` : 'Start with lesson 1'} <Icon name="next" /></button>
+        <button className="big" onClick={() => document.getElementById('path').scrollIntoView({behavior: calm ? 'auto' : 'smooth'})}>See all {lessons.length} lessons</button></div>
+    </div><City calm={calm} go={open} /></section>
+    <div id="path">{Object.entries(LEVELS).map(([level, about], i) => { const list = groups.filter(g => g[0] === level).flatMap(g => g[2]);
+      return <section key={level} className={`level c${i}`}>
+        <div className="lead"><h2>{level}</h2><p>{about}</p><small>{list.filter(l => done(l) === l.steps.length).length} of {list.length} finished</small></div>
+        <ul>{list.map(l => <li key={l.id}><a href={`#${l.id}-1`}><Thing kind={FACE[l.id]} /><span><b>{l.name}</b><small>{done(l) ? `${done(l)} of ${l.steps.length} steps seen` : `${l.steps.length} steps`}</small><span className="meter"><i style={{width: `${done(l) / l.steps.length * 100}%`}} /></span></span></a></li>)}</ul>
+      </section>; })}</div>
+  </div>;
+}

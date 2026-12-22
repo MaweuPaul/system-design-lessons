@@ -1,0 +1,121 @@
+import {Box, Drum, Flat} from './iso.jsx';
+
+/* Every object stands on a platform whose top is z = 10. Movement lives in styles/objects.css:
+   the block gets class "on", "wait" or "fail" while a message is leaving or reaching it. */
+const INK = ['#64708c', '#414c68', '#2a3350'], SUN = ['#a7f3d0', '#4fdba5', '#1fb57f'], RED = ['#ff9d5c', '#d9480f', '#b93a08'];
+const BLUE = ['#93c0fb', '#3b82f6', '#2563eb'], PALE = ['#ffffff', '#e3edff', '#bcd3fb'];
+const three = [0, 1, 2];
+
+const Screen = () => <>
+  <Box y={5} z={10} w={44} d={26} h={4} c={PALE} />
+  <Box y={-9} z={12} w={44} d={3} h={32} c={INK} front={<>
+    <rect x="3" y="3" width="38" height="25" fill="#fff" />
+    <rect x="3" y="3" width="38" height="6" fill="#d9480f" />
+    {three.map(i => <rect key={i} className="type" style={{animationDelay: `${i * 0.35}s`}} x="7" y={12 + i * 5} width={[26, 18, 22][i]} height="2.6" fill="#2563eb" />)}
+  </>} />
+</>;
+
+const Rack = () => three.map(i => <g key={i} className={`unit u${i}`}>
+  <Box z={10 + i * 15} w={40} d={36} h={13} c={INK} front={<>
+    {three.map(j => <circle key={j} className="led" style={{animationDelay: `${(i * 3 + j) * -0.37}s`}} cx={7 + j * 6} cy="6.5" r="1.9" fill={j ? '#6ee7b7' : '#fbbf24'} />)}
+    <path d="M26 4.5h10M26 8.5h10" stroke="#a9b5d1" strokeWidth="1.6" />
+  </>} side={<path d="M5 4.5h26M5 8.5h26" stroke="#64708c" strokeWidth="1.6" />} />
+</g>);
+
+const Disk = () => three.map(i => <g key={i} className={`unit u${i}`}>
+  <Drum z={10 + i * 13} r={29} h={11} c={i === 2 ? SUN : PALE} />
+  <circle className="led" style={{animationDelay: `${i * -0.5}s`}} cx="-16" cy={-3 - i * 13 + 4} r="2" fill="#d9480f" />
+</g>);
+
+const Card = () => <>
+  <g className="card"><Box x={-2} y={-9} z={18} w={30} d={2} h={26} c={SUN} front={<><rect y="5" width="30" height="5" fill="#2a3350" /><rect x="4" y="14" width="9" height="6" fill="#fff" /></>} /></g>
+  <Box z={10} w={36} d={30} h={13} c={INK} front={<><rect x="4" y="3" width="16" height="7" fill="#6ee7b7" className="led" /><path d="M24 4h2m3 0h2M24 8h2m3 0h2" stroke="#fff" strokeWidth="2" /></>} />
+</>;
+
+const List = () => <>
+  <Box z={10} w={58} d={24} h={9} c={INK} front={three.map(i => <circle key={i} cx={11 + i * 18} cy="4.5" r="2.6" fill="#a9b5d1" />)} />
+  {three.map(i => <g key={i} className="parcel" style={{animationDelay: `${i * -1.2}s`}}><Box z={19} w={12} d={12} h={11} c={i === 1 ? RED : SUN} /></g>)}
+</>;
+
+const Mail = () => <>
+  <Box z={10} w={10} d={10} h={12} c={PALE} />
+  <Box z={22} w={38} d={24} h={22} c={RED} front={<><rect x="7" y="6" width="24" height="3" fill="#2a3350" /><rect x="7" y="13" width="14" height="4" fill="#fff" /></>} />
+  <g className="letter" transform="translate(0 -58)"><g><rect x="-13" y="-9" width="26" height="18" rx="1.5" fill="#fff" /><path d="M-13-8 0 2 13-8" fill="none" stroke="#d9480f" strokeWidth="2.5" /></g></g>
+</>;
+
+const Chip = () => <>
+  {[-14, -5, 4, 13].map(k => <g key={k}><Box x={k} z={10} w={3} d={46} h={2} c={SUN} /><Box y={k} z={10} w={46} d={3} h={2} c={SUN} /></g>)}
+  <g className="hover"><Box z={14} w={38} d={38} h={8} c={INK} />
+    <Flat z={22}><rect className="core" x="-11" y="-11" width="22" height="22" rx="2" fill="#6ee7b7" /></Flat>
+    <path className="bolt" d="M3-46-7-30h6l-3 13 11-17H1z" fill="#fbbf24" /></g>
+</>;
+
+const Turntable = () => <>
+  <Box z={10} w={44} d={44} h={12} c={INK} front={three.map(i => <rect key={i} className="led" style={{animationDelay: `${i * -0.4}s`}} x={6 + i * 12} y="4" width="8" height="4" fill="#fbbf24" />)} />
+  <Drum z={22} r={27} h={5} c={PALE} />
+  <Flat z={27}><g className="turn"><path d="M-13-3H3v-7L16 0 3 10V3h-16z" fill="#d9480f" /></g></Flat>
+</>;
+
+const Globe = () => <>
+  <Drum z={10} r={20} h={5} c={INK} />
+  <g className="hover"><g transform="translate(0 -44)" fill="none" stroke="#fff" strokeWidth="2">
+    <circle r="25" fill="#3b82f6" stroke="none" /><path d="M-10-23a25 25 0 0 0-4 44A30 30 0 0 1-10-23z" fill="#fff" fillOpacity=".25" stroke="none" />
+    <circle r="25" /><path d="M-25 0h50M-21-13h42M-21 13h42" strokeOpacity=".7" />
+    {three.map(i => <ellipse key={i} className="spin" style={{animationDelay: `${i * -1.3}s`}} rx="25" ry="25" />)}
+    <circle className="pin" cx="9" cy="9" r="4" fill="#d9480f" />
+  </g></g>
+</>;
+
+const Gate = () => <>
+  <Box x={-20} z={10} w={12} d={14} h={34} c={INK} front={<><circle className="stop" cx="6" cy="7" r="3" fill="#d9480f" /><circle className="pass" cx="6" cy="15" r="3" fill="#6ee7b7" /></>} />
+  <g transform="translate(-14 -44)"><g className="arm"><path d="M0 0 42 21" stroke="#fff" strokeWidth="7" strokeLinecap="round" /><path d="M6 3 42 21" stroke="#d9480f" strokeWidth="7" strokeDasharray="8 8" /></g></g>
+  <Box x={22} z={10} w={8} d={10} h={20} c={PALE} />
+</>;
+
+const Cards = () => <>
+  <Box z={10} w={40} d={44} h={8} c={INK} />
+  {[-16, -8, 0, 8, 16].map((y, i) => <g key={y} className={`index i${i}`}><Box y={y} z={18} w={34} d={2.5} h={20} c={i === 2 ? SUN : PALE} front={<><rect x={2 + i * 5} y="-4" width="9" height="5" fill="#d9480f" /><path d="M5 7h22M5 12h15" stroke="#2563eb" strokeWidth="2" /></>} /></g>)}
+</>;
+
+const Switch = () => <>
+  <Box z={10} w={38} d={32} h={26} c={PALE} front={<><rect x="6" y="6" width="26" height="14" fill="#2a3350" /><rect className="pass" x="9" y="9" width="8" height="8" fill="#6ee7b7" /><rect className="stop" x="21" y="9" width="8" height="8" fill="#d9480f" /></>} />
+  <Flat z={36}><rect x="-12" y="-5" width="24" height="10" rx="5" fill="#2a3350" /></Flat>
+  <g transform="translate(0 -36)"><g className="lever"><path d="M0 0v-20" stroke="#2a3350" strokeWidth="5" strokeLinecap="round" /><circle cy="-22" r="7" fill="#d9480f" /></g></g>
+</>;
+
+const Crowd = () => [[-14, -12, RED], [14, -10, SUN], [-12, 14, BLUE], [12, 14, RED]].map(([x, y, c], i) => <g key={i} transform={`translate(${x - y} ${(x + y) / 2 - 10})`}>
+  <ellipse rx="10" ry="5" fill="#2a3350" fillOpacity=".25" />
+  <g className="hop" style={{animationDelay: `${i * -0.33}s`}}><path d="M-8 0C-8-14-5-19 0-19S8-14 8 0A8 4 0 0 1-8 0z" fill={c[1]} /><path d="M0-19C5-19 8-14 8 0A8 4 0 0 1 0 4z" fill={c[2]} /><circle cy="-24" r="7.5" fill={c[0]} /></g>
+</g>);
+
+const Crate = () => <>
+  <Box z={10} w={46} d={40} h={26} c={BLUE} front={<><path d="M0 8h46M0 18h46" stroke="#1d4fd0" strokeWidth="2" /><rect x="15" y="9" width="16" height="8" rx="1" fill="#fff" /></>} side={<path d="M0 8h40M0 18h40" stroke="#173fa8" strokeWidth="2" />} />
+  {three.map(i => <g key={i} className="drop" style={{animationDelay: `${i * -1.1}s`}}><Box x={-11 + i * 11} y={6 - i * 6} z={38} w={15} d={12} h={3} c={[PALE, RED, SUN][i]} /></g>)}
+</>;
+
+const Film = () => <>
+  <Box y={4} z={10} w={54} d={30} h={7} c={INK} front={three.map(i => <circle key={i} className="led" style={{animationDelay: `${i * -0.5}s`}} cx={10 + i * 8} cy="3.5" r="1.8" fill="#6ee7b7" />)} />
+  <Box y={-6} z={17} w={54} d={5} h={36} c={INK} front={<>
+    <rect x="3" y="3" width="48" height="26" rx="1.5" fill="#dfebff" /><path className="core" d="M22 9v14l12-7z" fill="#d9480f" />
+    <g className="reel">{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <rect key={i} x={i * 9 - 9} y="31" width="5" height="3" fill="#fff" />)}</g></>} />
+</>;
+
+const Car = () => <>
+  <Flat z={10}><path d="M-30 0h60" stroke="#8b97b5" strokeWidth="3" strokeDasharray="7 6" className="lane" /></Flat>
+  <g className="drive"><Box z={14} w={46} d={22} h={10} c={RED} front={<><circle cx="10" cy="10" r="5" fill="#2a3350" /><circle cx="36" cy="10" r="5" fill="#2a3350" /></>} side={<rect x="3" y="2" width="5" height="4" fill="#fbbf24" />} />
+    <Box x={-3} z={24} w={25} d={19} h={10} c={RED} front={<rect x="2" y="2" width="21" height="7" fill="#dfebff" />} side={<rect x="2" y="2" width="15" height="7" fill="#bcd3fb" />} /></g>
+</>;
+
+const Map3d = () => <>
+  <Box z={10} w={60} d={60} h={4} c={SUN} />
+  <Flat z={14}><path d="M-30-8h60M-30 14h60M-10-30v60M12-30v60" stroke="#fff" strokeWidth="4" /><path d="M-30-30l60 60" stroke="#3b82f6" strokeWidth="6" strokeOpacity=".6" /></Flat>
+  {[[-16, -2, 0], [18, -6, 1], [2, 14, 2]].map(([x, y, i]) => <g key={i} transform={`translate(${x} ${y - 14})`}><g className="hop" style={{animationDelay: `${i * -0.4}s`}}><path d="M0 0C-9-12-9-15-9-18a9 9 0 0 1 18 0c0 3 0 6-9 18z" fill={['#d9480f', '#2563eb', '#d9480f'][i]} /><circle cy="-18" r="3.5" fill="#fff" /></g></g>)}
+</>;
+
+const Stamp = () => <>
+  <Box z={10} w={50} d={36} h={6} c={PALE} />
+  <Flat z={16}><path d="M-14 2h12M4 2h12" stroke="#2563eb" strokeWidth="4" className="led" /></Flat>
+  <g className="press"><Box z={20} w={30} d={20} h={8} c={INK} /><Box z={28} w={9} d={9} h={14} c={RED} /><g transform="translate(0 -46)"><circle r="9" fill="#d9480f" /><circle cx="-3" cy="-3" r="3" fill="#ff9d5c" /></g></g>
+</>;
+
+export const OBJECTS = {crate: Crate, film: Film, car: Car, map: Map3d, stamp: Stamp, screen: Screen, rack: Rack, disk: Disk, card: Card, list: List, mail: Mail, chip: Chip, turntable: Turntable, globe: Globe, gate: Gate, cards: Cards, switch: Switch, crowd: Crowd};

@@ -1,0 +1,24 @@
+const time = (list = 5) => [['Request', 40], ['Find and pack', list, list > 60], ['Reply', 40]];
+const ask = ['you', 'api', 'GET order 1042', 'ask'], find = ['api', 'db', 'Order 1042?', 'ask'], got = ['db', 'api', 'Found', 'reply'];
+
+export default {
+  id: 'api', name: 'Talking to a server', title: 'How apps ask servers for things',
+  intro: 'An app and a server need a shared language: what you may ask, how to ask it, and what the answers look like. That is an API.',
+  max: 330, wait: 'The app has waited',
+  nodes: {you: ['Shop app', 'sw', 'screen'], pal: ['Partner’s app', 'nw', 'screen'], api: ['Shop API', 'c', 'turntable', 'gateway'], db: ['Database', 'ne', 'disk'], old: ['Old app version', 'se', 'screen']},
+  links: [['you', 'api'], ['pal', 'api'], ['api', 'db'], ['old', 'api']],
+  lab: {
+    controls: [['n', 'Orders in each page', 10, 500, 10, 50, '']],
+    run: v => ({time: time(v.n / 2), flow: [['you', 'api', `First ${v.n} orders`, 'ask'], ['api', 'you', `${v.n} orders`, v.n > 120 ? 'slow' : 'reply'], ['you', 'api', 'The next page', 'ask']], say: `Each page takes ${80 + v.n / 2} ms. Reading all 10,000 orders takes ${Math.ceil(1e4 / v.n).toLocaleString('en')} requests.`}),
+  },
+  steps: [
+    {t: 'Ask for a thing by its address', b: 'Everything in the shop has an address, such as /orders/1042. The app sends a request to that address, and the server sends back the order.', n: 'Use names of things in addresses, such as orders and products. The action goes somewhere else, as you will see next.', flow: [ask, find, got, ['api', 'you', 'Order 1042', 'reply']], time: time()},
+    {t: 'Four verbs do most of the work', b: 'GET reads something. POST creates something new. PUT replaces it. DELETE removes it. The same address with another verb means another action.', n: 'GET must only read. Browsers and other programs may repeat it freely, so it should never change anything.', flow: [['you', 'api', 'GET /orders/1042', 'ask'], ['api', 'you', 'Here it is', 'reply'], ['you', 'api', 'POST /orders', 'ask'], ['api', 'you', 'Created 1043', 'reply'], ['you', 'api', 'DELETE /orders/1043', 'ask'], ['api', 'you', 'Gone', 'reply']], time: time()},
+    {t: 'The number tells you how it went', b: 'Every answer starts with a number. 200s mean it worked. 400s mean the request was wrong, like 404 for “not found”. 500s mean that the server itself had a problem.', n: 'This helps the app decide. Trying again may help after a 500. After a 404, it usually will not.', flow: [ask, ['api', 'you', '200: here it is', 'reply'], ['you', 'api', 'GET order 9999', 'ask'], ['api', 'you', '404: no such order', 'fail'], ask, ['api', 'you', '500: my fault', 'fail']], time: time()},
+    {t: 'What if you ask twice?', b: 'The answer got lost, so the app asks again. For GET, PUT and DELETE that is safe: doing it twice leaves things the same as once. A second POST may create a second order.', n: 'This is being idempotent. For POST, send a unique key along, so the server recognises the repeat.', flow: [['you', 'api', 'POST order, key 7f3', 'ask'], ['api', 'you', 'The answer got lost', 'fail'], ['you', 'api', 'POST order, key 7f3', 'ask'], ['api', 'you', 'Already made: 1043', 'reply']], time: time()},
+    {t: 'Long lists come in pages', b: 'A customer has 10,000 orders. Sending them all is slow, and the screen shows 20 anyway. So the server sends one page and says where the next one starts.', n: '“20 orders after number 1042” works better than “page 3”, because new orders do not push the pages around.', flow: [['you', 'api', '20 orders, please', 'ask'], ['api', 'you', '20, last is 1042', 'reply'], ['you', 'api', '20 more after 1042', 'ask'], ['api', 'you', '20 more', 'reply']], time: time(10)},
+    {t: 'Never break a promise', b: 'You rename “price” to “cost”. Your own app is updated today, but thousands of phones still run the old one, and it stops working. So add new things, and do not remove old ones.', n: 'If you must change it, run the old and new versions side by side until nobody uses the old one.', flow: [['old', 'api', 'GET lamp', 'ask'], ['api', 'old', 'cost: $48', 'reply'], ['old', 'api', 'Where is “price”?', 'fail'], ['api', 'old', 'price and cost: $48', 'reply']], time: time()},
+    {t: 'Who is asking?', b: 'A partner’s app sends a secret key with every request. The server knows who it is, what it may see, and how much it may ask.', n: 'Keep such keys on servers. Anyone can take apart a web page or phone app and find a key inside.', flow: [['pal', 'api', 'GET products, my key', 'ask'], ['api', 'pal', '200: products', 'reply'], ['pal', 'api', 'GET customers, my key', 'ask'], ['api', 'pal', '403: not allowed', 'fail']], time: time()},
+    {t: 'Try it yourself', b: 'Change how many orders come in one page. Bigger pages mean fewer requests, but each one is slower.', n: 'Set a highest page size on the server. Otherwise somebody will ask for everything.', lab: 1},
+  ],
+};

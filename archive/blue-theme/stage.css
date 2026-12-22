@@ -1,0 +1,12 @@
+#stage svg:not(.icon){display:block;width:100%;overflow:visible}#hero{overflow-x:clip}
+#ctl{display:flex;align-items:center;gap:8px;margin-top:8px}#cap{margin:0 auto 0 0;font-weight:600}
+#ctl button{width:46px;padding:0;display:grid;place-items:center;border-color:#ffffff66}
+.grid{stroke:#fff;stroke-opacity:.08;fill:none}
+.pulse{stroke:#fff;stroke-width:2.5;stroke-opacity:.5;fill:none;stroke-linecap:round;stroke-dasharray:5 200;stroke-dashoffset:5;animation:pulse 8s linear infinite}@keyframes pulse{to{stroke-dashoffset:-105}}
+.road{stroke:#00001f;stroke-opacity:.22;stroke-width:16;stroke-linecap:round}
+.link{stroke:#fff;stroke-opacity:.5;stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+.link.on{stroke-opacity:1;animation:flow .6s linear infinite}.link.back{animation-direction:reverse}@keyframes flow{to{stroke-dashoffset:-20}}
+.label{fill:#fff;font-weight:600;stroke:var(--stage);stroke-width:5;paint-order:stroke}
+.shadow{fill:#00001f;fill-opacity:.28;transition:fill-opacity .3s}.on .shadow,.wait .shadow{fill-opacity:.16}
+.halo{animation:halo 1s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes halo{from{transform:scale(1);opacity:.8}to{transform:scale(3);opacity:0}}
+.paused *{animation-play-state:paused!important}

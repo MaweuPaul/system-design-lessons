@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System design lessons</title>
+<meta name="claude:search" content="Four animated, step-by-step system design lessons: an online order, caching, load balancing and database copies. Pick a lesson, step through it with buttons or arrow keys, watch messages travel across an isometric diagram, and change the numbers on each last step. Interactive explainer, system design course.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f1f6);--soft:light-dark(#5a5b66,#a9abbd);--line:light-dark(#d5d7e0,#33364d);--blue:light-dark(#1d2bd8,#8f9aff);--on:light-dark(#fff,#0d0e18);--stage:light-dark(#1d2bd8,#151c86);--hot:#ff6b57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:20px 16px}header{padding-bottom:0}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:30px}
+p{margin:12px 0 0}header p,small{color:var(--soft)}small{font-size:14px}
+main{display:grid;gap:24px 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+#stage{background:var(--stage);position:relative;border-radius:6px;overflow:hidden;color:#fff}
+#stage svg{display:block;width:100%}
+#cap{position:absolute;left:16px;bottom:18px;right:124px;margin:0;font-weight:500}
+#ctl{position:absolute;right:12px;bottom:10px;display:flex;gap:8px}
+button{font:inherit;font-weight:500;min-height:44px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#ctl button{width:44px;padding:0;border-color:#ffffff80;display:grid;place-items:center}
+#ctl svg{width:18px;fill:none;stroke:#fff;stroke-width:2}
+#next{background:var(--blue);color:var(--on);border-color:transparent;flex:1}
+nav{display:flex;gap:10px;margin-top:20px}
+#course{flex-wrap:wrap;gap:0 24px;margin:0 0 24px;border-bottom:1px solid var(--line)}
+#course a{display:flex;align-items:center;min-height:44px;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}
+#course a:hover{color:var(--ink)}#course [aria-current]{color:var(--blue);border-color:var(--blue);font-weight:600}
+a:focus-visible{outline:3px solid var(--hot)}
+.note{background:light-dark(#eceef6,#1b1e33);padding:14px 16px;border-radius:6px;margin-top:18px}
+#panel{display:flex;flex-direction:column}#text{flex:1}#count{display:block;margin-bottom:8px}
+@media(min-width:900px){#text{min-height:330px}}
+#wait{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:20px}
+#wait b{font:500 34px/1 Spectral,serif;font-variant-numeric:tabular-nums}
+#bar{display:flex;height:26px;margin:10px 0;background:light-dark(#eceef6,#1b1e33);border-radius:4px;overflow:hidden}
+#bar i{display:block;border-right:2px solid var(--bg);background:var(--blue);transition:width .4s}
+#bar i.slow{background:var(--hot)}
+#key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;min-height:22px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:0 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));grid-column:1/-1}
+ol button{width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;color:var(--soft)}
+ol .done{color:var(--ink)}ol [aria-current]{color:var(--blue);border-top:3px solid var(--blue);padding-top:8px;font-weight:600}
+#lab{margin-top:18px}#lab label{display:flex;gap:10px;align-items:center;min-height:44px;flex-wrap:wrap}
+#lab input{accent-color:var(--blue)}#lab [type=range]{width:100%;height:32px}#lab [type=checkbox]{width:22px;height:22px;flex:none}#lab label{flex-wrap:nowrap}#say{font-weight:600}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><nav id="course" aria-label="Lessons"></nav><h1 id="h1"></h1><p id="intro"></p></header>
+<main>
+<div>
+<div id="stage"><svg id="svg" role="img" ></svg>
+<p id="cap" aria-live="off"></p>
+<div id="ctl"><button id="replay" aria-label="Replay this step" title="Replay (R)"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 11a8 8 0 1 1 1 6"/></svg></button><button id="play" aria-label="Pause" title="Pause (Space)"></button></div></div>
+<div id="wait"><span id="wl"></span><b id="ms"></b></div>
+<div id="bar"></div><div id="key"></div><small>Timings are illustrative. Real ones vary widely.</small>
+</div>
+<section id="panel"><div id="text" aria-live="polite"><small id="count"></small><h2 id="title"></h2><div id="body"></div>
+<div id="lab" hidden></div></div>
+<nav aria-label="Lesson"><button id="back">Back</button><button id="next"></button></nav><small style="margin-top:10px">Arrow keys change step, R replays, Space pauses.</small></section>
+<ol id="steps"></ol>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+/* ---- LESSON DATA: add a lesson by adding an entry to `lessons` ----
+ nodes: [label, slot, icon]; slots: sw nw c ne se e
+ flow:  [from, to, message, kind] played in order; kind: ask | reply | slow
+ time:  [name, ms, slow?] the wait so far; max: ms that fills the bar
+ lab:   controls [id, label, min, max, step, start, unit] or [id, label, true/false],
+        and run(values), which returns {time, flow, say?} */
+const slots={sw:[140,400,75,345],nw:[140,170,75,90],c:[370,285,200,215],ne:[600,170,325,90],se:[600,400,325,345],e:[780,310,200,425]};
+const T=[['Send order',40],['Reserve stock',15],['Charge card',600,1],['Save order',20],['Queue email',5],['Reply',40]];
+const ask=['you','api','Buy 1 lamp','ask'],stock=[['api','db','Hold 1 lamp for this order','ask'],['db','api','Held, 4 left','reply']],
+ pay=[['api','card','Charge $48','slow'],['card','api','Approved','reply']],save=[['api','db','Save order 1042 as paid','ask'],['db','api','Saved','reply']],
+ queue=['api','q','Email the receipt for 1042','ask'],done=['api','you','Thank you, order 1042','reply'],
+ mail=[['q','mail','Next job: receipt for 1042','ask']];
+const view=['you','api','Show me the lamp','ask'],page=['api','you','Lamp page, $48','reply'],
+ read=[['api','db','Look up the lamp','ask'],['db','api','Lamp, $48','reply']],keep=['api','cache','Keep this copy: lamp, $48','ask'],
+ look=['api','cache','Got the lamp?','ask'],miss=['cache','api','No','reply'],hit=['cache','api','Yes: lamp, $48','reply'];
+const missT=[['Request',40],['Check cache',2],['Database',120,1],['Store copy',2],['Build page',20],['Reply',40]],hitT=[['Request',40],['Check cache',2],['Build page',20],['Reply',40]];
+const visit=(s,n)=>[['you','lb',`Visitor ${n}`,'ask'],['lb',s,`Visitor ${n}, over to you`,'ask'],[s,'lb','Page ready','reply'],['lb','you','Here is your page','reply']];
+const lineT=(rate,n)=>{const each=rate/n,full=each>=100;return[['Request',40],['Balancer',1],[full?'Line, still growing':'Line',full?3000:Math.round(10*each/(100-each)),1],['Work',10],['Reply',40]]};
+const show1=['you','api','Show the reviews','ask'],got=['api','you','Here are the reviews','reply'],post=['you','api','Post my review','ask'],
+ write=[['api','main','Save the review','ask'],['main','api','Saved','reply']],sync=['main','copy','New review to copy','ask'],
+ mine=['you','api','Show my review','ask'];
+const readT=(n,ms,slow)=>[['Request',40],[n,ms,slow],['Reply',40]];
+const lessons=[
+{id:'buy',name:'An online order',title:'What happens when you press Buy',intro:'Follow one online order through every machine it touches, and see which ones keep you waiting.',max:720,wait:'The shopper has waited',
+ nodes:{you:['Your browser','sw','screen'],api:['Shop server','c','rack'],card:['Card provider','nw','card'],db:['Database','ne','disk'],q:['Queue','se','list'],mail:['Email worker','e','mail']},
+ links:[['you','api'],['card','api'],['api','db'],['api','q'],['q','mail']],
+ lab:{controls:[['pay','Card provider takes',100,3000,100,600,'ms'],['bg','Send the email in the background',true]],run:v=>{const time=T.map(x=>[...x]);time[2][1]=v.pay;if(!v.bg)time[4]=['Send email',900,1];
+  return{time,flow:[ask,...stock,...pay,...save,...(v.bg?[queue,done,...mail]:[['api','mail','Send the receipt and wait','slow'],['mail','api','Sent','reply'],done])]}}},
+ steps:[
+ {t:'You press Buy',b:'To you it is one click. Behind it, several machines must agree: is the lamp in stock, will the card be accepted, and who remembers the order?',n:'Watch the bar under the diagram. It grows only while the shopper is staring at a spinner.',flow:[],time:[]},
+ {t:'The order reaches the server',b:'Your browser sends the basket to the shop server. The server trusts none of it, so it looks up the price itself in case someone edited the page.',n:'Never accept a price from the browser. Accept a product and a quantity.',flow:[ask],time:T.slice(0,1)},
+ {t:'Reserve the stock first',b:'The server asks the database to hold one lamp. The check and the hold happen as a single action, so two shoppers cannot both get the last one.',n:'A hold needs an expiry. If payment never completes, the lamp goes back on sale.',flow:stock,time:T.slice(0,2)},
+ {t:'Charge the card',b:'Now the server calls another company over the internet and waits. This is the slowest part of the order, and the shop does not control it.',n:'Always set a time limit on calls to someone else’s system. After a timeout, check whether the charge went through before trying again.',flow:pay,time:T.slice(0,3)},
+ {t:'Save the order',b:'The card is approved, so the server records the order as paid. From here a crash or restart cannot lose it.',n:'If this save fails, the customer has paid for nothing. Shops run a regular job comparing charges with orders to catch it.',flow:save,time:T.slice(0,4)},
+ {t:'Leave a note for later',b:'A receipt has to be emailed, but the shopper need not wait for it. The server puts a small job on a queue and moves on.',n:'Ask of each task: does the shopper need this result now? If not, queue it.',flow:[queue],time:T.slice(0,5)},
+ {t:'The shopper sees “Thank you”',b:'The reply goes back after 720 ms. Of that, 600 ms was the card provider. Making the database twice as fast would save under 20 ms.',n:'Measure first, then fix the longest segment.',flow:[done],time:T},
+ {t:'The email goes out on its own',b:'A separate worker takes the job from the queue and spends 900 ms sending the email. The shopper’s wait stays at 720 ms.',n:'If the email service is down, the job stays queued and is tried again. The order is unaffected.',flow:mail,time:T},
+ {t:'What if Buy is pressed twice?',b:'The page seems stuck, so the shopper clicks again. Both clicks carry the same order key. The server finds the finished order under that key and returns it, without a second charge.',n:'This is called an idempotency key: repeating the request has the same effect as sending it once.',flow:[['you','api','Buy 1 lamp, same key','ask'],['api','db','Seen this key before?','ask'],['db','api','Yes, order 1042','reply'],done],time:[['Send again',40],['Find order',15],['Reply',40]]},
+ {t:'Try it yourself',b:'Slow the card provider down, then stop using the queue. See what each choice costs the shopper.',n:'A queue hides work the shopper does not need. It cannot hide the card charge, because they need that answer.',lab:1}]},
+{id:'cache',name:'Caching',title:'Why the second visit is faster',intro:'A cache keeps a copy of an answer close at hand. See what it saves, and how it can end up lying to you.',max:224,wait:'The visitor has waited',
+ nodes:{you:['Your browser','sw','screen'],api:['Shop server','c','rack'],cache:['Memory cache','ne','list'],db:['Database','se','disk']},links:[['you','api'],['api','cache'],['api','db']],
+ lab:{controls:[['hit','Visits answered from the cache',0,100,5,80,'%']],run:v=>({w:'Average wait',time:[['Request',40],['Check cache',2],['Database, on average',Math.round(122*(1-v.hit/100)),1],['Build page',20],['Reply',40]],flow:v.hit>=50?[view,look,hit,page]:[view,look,miss,...read,keep,page],
+  say:`Out of 1,000 visits, ${(1000-v.hit*10).toLocaleString('en')} still reach the database.`})},
+ steps:[
+ {t:'Every visit asks the database',b:'Someone opens the lamp page. The server looks the lamp up in the database, builds the page and sends it back. The next visitor triggers exactly the same work.',n:'Look for answers that are read often and change rarely. Those are the ones worth caching.',flow:[view,...read,page],time:[['Request',40],['Database',120,1],['Build page',20],['Reply',40]]},
+ {t:'Check the cache first',b:'Now the server asks a small, fast store in memory before the database. The first visitor finds it empty, so the server does the full lookup and keeps a copy.',n:'This is a cache miss. It costs 4 ms more than having no cache at all.',flow:[view,look,miss,...read,keep,page],time:missT},
+ {t:'The second visitor gets the copy',b:'The lamp is in the cache now. The database is not touched, and the wait drops from 224 ms to 102 ms.',n:'This is a cache hit. The larger gain is often that the database has far less to do.',flow:[view,look,hit,page],time:hitT},
+ {t:'Then the price changes',b:'The shop raises the lamp to $52 in the database. The cache still says $48, so visitors keep seeing the old price, quickly.',n:'Checkout must read the price from the database, never from the cache.',flow:[['api','db','Set the price to $52','ask'],view,look,hit,page],time:hitT},
+ {t:'Delete the copy on every change',b:'When the server changes the price, it also deletes the cached lamp. The next visitor misses, reads $52 and stores a fresh copy.',n:'Change the database first, then delete the copy. In the other order, a visitor can put the old price straight back.',flow:[['api','db','Set the price to $52','ask'],['db','api','Saved','reply'],['api','cache','Delete the lamp','ask']],time:[]},
+ {t:'Give every copy an expiry',b:'Sooner or later some code will change a price and forget the cache. An expiry limits the damage: after five minutes the copy is thrown away regardless.',n:'Choose the expiry by asking how long a wrong answer would be acceptable.',flow:[view,look,['cache','api','Expired','reply'],...read,keep,page],time:missT},
+ {t:'What if a popular copy expires?',b:'Hundreds of people are viewing the lamp when its copy expires. They all miss together and all query the database, which slows to a crawl.',n:'Let one request refresh the copy while the others wait briefly or use the old one. This rush is called a cache stampede.',flow:[view,look,['cache','api','Expired','reply'],['api','db','Look up the lamp, 400 times','slow'],['db','api','Lamp, $48','reply'],page],time:[['Request',40],['Check cache',2],['Crowded database',900,1],['Build page',20],['Reply',40]]},
+ {t:'Try it yourself',b:'Change how many visits the cache can answer, and watch the average wait.',n:'Going from 90% to 95% looks minor, but it halves the work left for the database.',lab:1}]},
+{id:'balance',name:'Load balancing',title:'How a shop survives a sale',intro:'One server is fine until everyone arrives at once. Share the visitors out and watch the line shrink.',max:281,wait:'Average wait',
+ nodes:{you:['Visitors','sw','screen'],lb:['Load balancer','c','list'],a:['Server A','ne','rack'],b:['Server B','se','rack'],c:['Server C','e','rack']},links:[['you','lb'],['lb','a'],['lb','b'],['lb','c']],
+ lab:{controls:[['rate','Visitors each second',20,280,10,150,''],['n','Servers running',1,3,1,2,'']],run:v=>{const p=Math.round(v.rate/v.n);return{time:lineT(v.rate,v.n),flow:['a','b','c'].slice(0,v.n).flatMap((s,i)=>visit(s,i+1)),
+  say:p>=100?`Each server gets ${p} visitors a second but can serve only 100. The line grows until visitors give up; 3,000 ms is just where this bar stops.`:`Each server is ${p}% busy.`}}},
+ steps:[
+ {t:'A quiet day, one server',b:'Fifty people a second visit the shop. Server A needs 10 ms for each, so it can serve 100 a second. It is half busy and the line is short.',n:'The load balancer is the shop’s front door. Visitors only ever know its address.',flow:visit('a',1),time:lineT(50,1)},
+ {t:'The sale begins',b:'Now 95 people arrive each second. The server can still keep up on paper, but visitors arrive in clumps and the average line grows from 10 ms to 190 ms.',n:'Waiting climbs steeply as a server nears 100% busy. Plan to run well below that.',flow:[['you','lb','95 visitors a second','ask'],['lb','a','All of them to server A','slow'],['a','lb','Page ready, after a line','reply'],['lb','you','Here is your page','reply']],time:lineT(95,1)},
+ {t:'Add two more servers',b:'The load balancer hands each new visitor to the next server in turn. Each one is now about a third busy, and the line almost disappears.',n:'Taking turns is called round robin. If some requests are much heavier, send each one to the least busy server.',flow:[...visit('a',1),...visit('b',2),...visit('c',3)],time:lineT(95,3)},
+ {t:'Server A stops answering',b:'The load balancer checks on every server every few seconds. Server A misses several checks in a row, so it is taken out of the rotation.',n:'Wait for a few missed checks. Reacting to a single one would remove healthy servers over a brief hiccup.',flow:[['lb','a','Are you well?','slow'],['lb','b','Are you well?','ask'],['b','lb','Yes','reply'],['lb','c','Are you well?','ask'],['c','lb','Yes','reply']],time:[]},
+ {t:'The others take over',b:'Servers B and C share the visitors. Each is just under half busy, and the average wait rises by only 4 ms.',n:'Keep enough spare room to lose one server at your busiest hour.',flow:[...visit('b',1),...visit('c',2)],time:lineT(95,2)},
+ {t:'What if the basket disappears?',b:'A shopper adds a lamp and server A remembers it in its own memory. Their next click lands on server B, which has never heard of the basket.',n:'Keep baskets and sign-ins in a store that all servers share. Then any server can answer any visitor.',flow:[['you','lb','Add a lamp to my basket','ask'],['lb','a','Add a lamp','ask'],['a','lb','Basket: 1 lamp','reply'],['you','lb','Show my basket','ask'],['lb','b','Show the basket','ask'],['b','lb','Basket is empty','slow']],time:lineT(95,3)},
+ {t:'Try it yourself',b:'Set the size of the crowd and the number of servers. Find the point where the line takes off.',n:'More servers help only while the servers are the limit. If they all wait on one database, that is the next thing to fix.',lab:1}]},
+{id:'copies',name:'Database copies',title:'When one database is not enough',intro:'Most visitors only read. Give them a copy to read from, and learn why it is sometimes a moment behind.',max:160,wait:'The visitor has waited',
+ nodes:{you:['Your browser','sw','screen'],api:['Shop server','c','rack'],main:['Main database','ne','disk'],copy:['Read copy','se','disk']},links:[['you','api'],['api','main'],['api','copy'],['main','copy']],
+ lab:{controls:[['lag','The copy is behind by',0,5000,250,2000,'ms'],['gap','You refresh after',0,5000,250,1000,'ms'],['own','Read my own changes from the main database',false]],run:v=>{const ok=v.own||v.gap>=v.lag,s=v.own?'main':'copy';return{time:v.own?readT('Main database',40):readT('Read copy',20),
+  flow:[post,...write,['api','you','Thanks for the review','reply'],...(v.gap>=v.lag?[sync]:[]),mine,['api',s,'Find their review','ask'],[s,'api',ok?'Found it':'No such review',ok?'reply':'slow'],['api','you',ok?'Here is your review':'No review yet','reply'],...(v.gap<v.lag?[sync]:[])],
+  say:ok?'Your review is there when you refresh.':'Your review seems to be missing when you refresh.'}}},
+ steps:[
+ {t:'One database does everything',b:'Reading reviews, posting reviews, taking orders: it all lands on one database. As the shop gets busier, every request waits longer for its turn.',n:'Before adding machines, check for a slow query. A missing index is a much cheaper fix.',flow:[show1,['api','main','Get the reviews','slow'],['main','api','212 reviews','reply'],got],time:readT('Busy database',80,1)},
+ {t:'Send the readers to a copy',b:'Far more people read reviews than write them. A second database holds the same data and answers the readers, so the main one has room to breathe.',n:'You can add more copies as readers grow. This does nothing for writes.',flow:[show1,['api','copy','Get the reviews','ask'],['copy','api','212 reviews','reply'],got],time:readT('Read copy',20)},
+ {t:'All changes go to the main one',b:'A new review is saved in the main database, which then passes it on to the copy. With one place for changes, two databases can never disagree about who is right.',n:'The visitor gets their reply before the copy is updated. That keeps saving fast, and causes the next problem.',flow:[post,...write,['api','you','Thanks for the review','reply'],sync],time:readT('Save review',20)},
+ {t:'The copy is a moment behind',b:'You post a review and refresh at once. The page reads from the copy, which has not heard about it yet. Your review seems to be lost.',n:'The delay is called replication lag. It is usually tiny, but grows when the main database is busy.',flow:[mine,['api','copy','Find their review','ask'],['copy','api','No such review','slow'],['api','you','No review yet','reply'],sync],time:readT('Read copy',20)},
+ {t:'Show people their own changes',b:'For a short while after you post, the server reads your pages from the main database. You see your review immediately. Everyone else can wait a second.',n:'Do the same wherever a stale answer costs money, such as the last lamp in stock.',flow:[mine,['api','main','Find their review','ask'],['main','api','Found it','reply'],['api','you','Here is your review','reply']],time:readT('Main database',40)},
+ {t:'What if the main database fails?',b:'The server waits one second, gives up and asks the visitor to try again. The copy is then promoted to be the new main database.',n:'Anything the copy had not received yet can be lost. A copy is also not a backup: it repeats an accidental delete too.',flow:[post,['api','main','Save the review','slow'],['api','you','Please try again shortly','reply'],['api','copy','You are the main database now','ask']],time:[['Request',40],['Time limit',1000,1],['Reply',40]]},
+ {t:'Try it yourself',b:'Post a review, then refresh. Change how far behind the copy is and how soon you look.',n:'Reading from the main database costs 20 ms more here, but the answer is always current.',lab:1}]}];
+/* ---- end of lesson data ---- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=0,playing=!calm,hop=0,t0=0,held=0,narrow=null,P={},shownHop=-1;
+let L=lessons[0],steps=L.steps,nodes=L.nodes;
+const V={};for(const l of lessons)V[l.id]=Object.fromEntries(l.lab.controls.map(c=>[c[0],c.length>3?c[5]:c[2]]));
+const step=()=>{const s=steps[cur];return s.lab?{...s,...L.lab.run(V[L.id])}:s};
+const icon={screen:'<rect x="-15" y="-11" width="30" height="20" rx="2"/><path d="M-7 14H7"/>',rack:'<rect x="-14" y="-12" width="28" height="10" rx="2"/><rect x="-14" y="2" width="28" height="10" rx="2"/><path d="M-8-7h2M-8 7h2"/>',card:'<rect x="-16" y="-11" width="32" height="22" rx="3"/><path d="M-16-4h32M-10 5h8"/>',disk:'<ellipse cy="-9" rx="13" ry="5"/><path d="M-13-9V9c0 7 26 7 26 0V-9M-13 0c0 7 26 7 26 0"/>',list:'<path d="M-13-9h26M-13 0h26M-13 9h26"/>',mail:'<rect x="-16" y="-11" width="32" height="22" rx="2"/><path d="M-16-9 0 3 16-9"/>'};
+function draw(){
+ narrow=$('stage').clientWidth<560;const W=narrow?400:900,H=narrow?590:540,w=narrow?46:66,h=narrow?20:28;
+ $('svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let g='';for(let i=-12;i<32;i++)g+=`M${i*60-300} 0l1080 540M${i*60+300} 0l-1080 540`;
+ let s=`<path d="${g}" stroke="#fff" stroke-opacity=".09" fill="none"/>`;
+ for(const k in nodes)P[k]=narrow?slots[nodes[k][1]].slice(2):slots[nodes[k][1]].slice(0,2);
+ for(const[a,b]of L.links)s+=`<path d="M${P[a]}L${P[b]}" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+ s+='<path id="trail" stroke="#fff" stroke-width="4" fill="none"/><circle id="dot" r="10" stroke="#fff" stroke-width="3"/>';
+ for(const k in nodes){const[x,y]=P[k],n=nodes[k],d=w/2;
+  s+=`<g id="n-${k}" transform="translate(${x} ${y-h/2})"><path d="M${-w} 0L0 ${d}V${d+h}L${-w} ${h}Z" fill="#b9c0ff"/><path d="M${w} 0L0 ${d}V${d+h}L${w} ${h}Z" fill="#8a94f5"/><path class="top" d="M0 ${-d}L${w} 0 0 ${d} ${-w} 0Z" fill="#fff"/><g fill="none" stroke="#1d2bd8" stroke-width="2.5" transform="scale(${narrow?.8:1.1})">${icon[n[2]]}</g><text y="${d+h+20}" text-anchor="middle" fill="#fff" font-size="${narrow?15:17}" font-weight="600" stroke="#1d2bd8" stroke-width="5" paint-order="stroke" style="stroke:var(--stage)">${n[0]}</text></g>`}
+ $('svg').innerHTML=s;shownHop=-1}
+const HOP=1500;
+function paint(now){
+ const f=step().flow,tr=$('trail'),dot=$('dot');
+ if(!f.length){tr.setAttribute('d','');dot.setAttribute('opacity',0);if(shownHop!==-2){$('cap').textContent='Nothing sent yet';shownHop=-2}return}
+ const total=f.length*HOP+900,e=calm&&!playing&&!held?HOP*.5:held%total;
+ hop=Math.min(f.length-1,Math.floor(e/HOP));
+ const[a,b,msg,kind]=f[hop],A=P[a],B=P[b],r=Math.min(1,(e-hop*HOP)/(HOP*.85)),z=r*r*(3-2*r),x=A[0]+(B[0]-A[0])*z,y=A[1]+(B[1]-A[1])*z;
+ tr.setAttribute('d',`M${A}L${x} ${y}`);dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('opacity',1);
+ dot.setAttribute('fill',kind==='reply'?'#1d2bd8':'#ff6b57');
+ if(shownHop!==hop){shownHop=hop;$('cap').textContent=`${nodes[a][0]} to ${nodes[b][0].replace(/^./,c=>c.toLowerCase())}: ${msg}`;
+  for(const k in nodes)$('n-'+k).querySelector('.top').setAttribute('fill',k===a||k===b?'#ffb3a8':'#fff')}
+}
+function tick(now){if(playing)held+=Math.min(100,now-(t0||now));t0=now;paint();requestAnimationFrame(tick)}
+function bar(){const st=step(),tm=st.time,sum=tm.reduce((a,x)=>a+x[1],0),max=Math.max(L.max,sum);
+ $('ms').textContent=sum.toLocaleString('en')+' ms';
+ $('bar').innerHTML=tm.map(x=>`<i class="${x[2]?'slow':''}" style="width:${x[1]/max*100}%"></i>`).join('');
+ $('key').innerHTML=tm.map(x=>`<span>${x[0]} <b>${x[1]}</b></span>`).join('');
+ $('wl').textContent=st.w||L.wait;if(!st.lab)return;
+ for(const c of L.lab.controls)if(c.length>3)$('v-'+c[0]).textContent=V[L.id][c[0]].toLocaleString('en')+(c[6]==='%'?'%':c[6]?' '+c[6]:'');
+ $('say').textContent=st.say||''}
+const labHtml=()=>L.lab.controls.map(c=>{const v=V[L.id][c[0]];return c.length>3?`<label for="${c[0]}">${c[1]} <b id="v-${c[0]}"></b></label><input id="${c[0]}" type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${v}">`:`<label><input id="${c[0]}" type="checkbox" ${v?'checked':''}> ${c[1]}</label>`}).join('')+'<p id="say" aria-live="polite"></p>';
+function open(l,i,push){L=l;steps=l.steps;nodes=l.nodes;$('h1').textContent=l.title;$('intro').textContent=l.intro;
+ $('svg').setAttribute('aria-label','Diagram: '+Object.values(nodes).map(n=>n[0]).join(', '));
+ $('course').innerHTML=lessons.map(x=>`<a href="#${x.id}-1" ${x===l?'aria-current="page"':''}>${x.name}</a>`).join('');draw();show(i,push)}
+function restart(){held=0;t0=0;shownHop=-1}
+function show(i,push){cur=Math.max(0,Math.min(steps.length-1,i));const s=steps[cur];
+ $('count').textContent=`Step ${cur+1} of ${steps.length}`;$('title').textContent=s.t;
+ $('body').innerHTML=`<p>${s.b}</p><p class="note">${s.n}</p>`;$('lab').hidden=!s.lab;$('lab').innerHTML=s.lab?labHtml():'';
+ $('back').disabled=!cur;$('next').textContent=cur<steps.length-1?'Next: '+steps[cur+1].t:after()?'Next lesson: '+after().name:'Back to the first lesson';
+ $('steps').innerHTML=steps.map((x,j)=>`<li><button data-i="${j}" class="${j<cur?'done':''}" ${j===cur?'aria-current="step"':''}>${j+1}. ${x.t}</button></li>`).join('');
+ for(const k in nodes)$('n-'+k).querySelector('.top').setAttribute('fill','#fff');
+ restart();bar();if(push)location.hash=L.id+'-'+(cur+1)}
+function setPlay(p){playing=p;$('play').setAttribute('aria-label',p?'Pause':'Play');$('play').innerHTML=`<svg viewBox="0 0 24 24"><path d="${p?'M8 5v14M16 5v14':'M7 4l12 8-12 8z'}"/></svg>`}
+const after=()=>lessons[lessons.indexOf(L)+1],go=()=>{if(cur<steps.length-1)return show(cur+1,1);open(after()||lessons[0],0,1);scrollTo(0,0)};
+const fromHash=()=>{const m=location.hash.match(/^#([a-z]+)-(\d+)$/)||[];return[lessons.find(l=>l.id===m[1])||lessons[0],(+m[2]||1)-1]};
+$('next').onclick=go;$('back').onclick=()=>show(cur-1,1);
+$('replay').onclick=()=>{restart();setPlay(true)};$('play').onclick=()=>setPlay(!playing);
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;show(i,1);$('steps').children[i].firstChild.focus({preventScroll:true})}};
+$('lab').oninput=e=>{const x=e.target;V[L.id][x.id]=x.type==='checkbox'?x.checked:+x.value;restart();bar()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input'))return;
+ if(e.key==='ArrowRight'&&cur<steps.length-1)go();else if(e.key==='ArrowLeft'&&cur)show(cur-1,1);
+ else if(e.key==='r'||e.key==='R')$('replay').click();else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}});
+addEventListener('hashchange',()=>{const[l,i]=fromHash();if(l!==L)open(l,i);else if(i!==cur)show(i)});
+const start=d=>{for(const k in d?.V)Object.assign(V[k]||{},d.V[k]);
+ const[l,i]=fromHash();setPlay(playing);open(lessons.find(x=>x.id===d?.id)||l,d?.cur??i);const ro=new ResizeObserver(()=>{if(narrow!==$('stage').clientWidth<560)draw()});ro.observe($('stage'));requestAnimationFrame(tick)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:L.id,cur,V}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>

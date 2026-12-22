@@ -1,0 +1,126 @@
+const view = ['you', 'api', 'Show me the lamp', 'ask'],
+  page = ['api', 'you', 'Lamp page, $48', 'reply'],
+  read = [
+    ['api', 'db', 'Look up the lamp', 'ask'],
+    ['db', 'api', 'Lamp, $48', 'reply'],
+  ],
+  keep = ['api', 'cache', 'Keep this copy: lamp, $48', 'ask'],
+  look = ['api', 'cache', 'Got the lamp?', 'ask'],
+  miss = ['cache', 'api', 'No', 'reply'],
+  hit = ['cache', 'api', 'Yes: lamp, $48', 'reply'];
+const missT = [
+    ['Request', 40],
+    ['Check cache', 2],
+    ['Database', 120, 1],
+    ['Store copy', 2],
+    ['Build page', 20],
+    ['Reply', 40],
+  ],
+  hitT = [
+    ['Request', 40],
+    ['Check cache', 2],
+    ['Build page', 20],
+    ['Reply', 40],
+  ];
+
+export default {
+  id: 'cache',
+  name: 'Caching',
+  title: 'Why the second visit is faster',
+  intro: 'A cache keeps a copy of an answer close at hand. See what it saves, and how it can end up lying to you.',
+  max: 224,
+  wait: 'The visitor has waited',
+  nodes: {you: ['Your browser', 'sw', 'screen'], api: ['Shop server', 'c', 'rack'], cache: ['Memory cache', 'ne', 'chip'], db: ['Database', 'se', 'disk']},
+  links: [
+    ['you', 'api'],
+    ['api', 'cache'],
+    ['api', 'db'],
+  ],
+  lab: {
+    controls: [['hit', 'Visits answered from the cache', 0, 100, 5, 80, '%']],
+    run: v => ({
+      w: 'Average wait',
+      time: [
+        ['Request', 40],
+        ['Check cache', 2],
+        ['Database, on average', Math.round(122 * (1 - v.hit / 100)), 1],
+        ['Build page', 20],
+        ['Reply', 40],
+      ],
+      flow: v.hit >= 50 ? [view, look, hit, page] : [view, look, miss, ...read, keep, page],
+      say: `Out of 1,000 visits, ${(1000 - v.hit * 10).toLocaleString('en')} still reach the database.`,
+    }),
+  },
+  steps: [
+    {
+      t: 'Every visit asks the database',
+      b: 'Someone opens the lamp page. The server looks the lamp up in the database, builds the page and sends it back. The next visitor triggers exactly the same work.',
+      n: 'Look for answers that are read often and change rarely. Those are the ones worth caching.',
+      flow: [view, ...read, page],
+      time: [
+        ['Request', 40],
+        ['Database', 120, 1],
+        ['Build page', 20],
+        ['Reply', 40],
+      ],
+    },
+    {
+      t: 'Check the cache first',
+      b: 'Now the server asks a small, fast store in memory before the database. The first visitor finds it empty, so the server does the full lookup and keeps a copy.',
+      n: 'This is a cache miss. It costs 4 ms more than having no cache at all.',
+      flow: [view, look, miss, ...read, keep, page],
+      time: missT,
+    },
+    {
+      t: 'The second visitor gets the copy',
+      b: 'The lamp is in the cache now. The database is not touched, and the wait drops from 224 ms to 102 ms.',
+      n: 'This is a cache hit. The larger gain is often that the database has far less to do.',
+      flow: [view, look, hit, page],
+      time: hitT,
+    },
+    {
+      t: 'Then the price changes',
+      b: 'The shop raises the lamp to $52 in the database. The cache still says $48, so visitors keep seeing the old price, quickly.',
+      n: 'Checkout must read the price from the database, never from the cache.',
+      flow: [['api', 'db', 'Set the price to $52', 'ask'], view, look, hit, page],
+      time: hitT,
+    },
+    {
+      t: 'Delete the copy on every change',
+      b: 'When the server changes the price, it also deletes the cached lamp. The next visitor misses, reads $52 and stores a fresh copy.',
+      n: 'Change the database first, then delete the copy. In the other order, a visitor can put the old price straight back.',
+      flow: [
+        ['api', 'db', 'Set the price to $52', 'ask'],
+        ['db', 'api', 'Saved', 'reply'],
+        ['api', 'cache', 'Delete the lamp', 'ask'],
+      ],
+      time: [],
+    },
+    {
+      t: 'Give every copy an expiry',
+      b: 'Sooner or later some code will change a price and forget the cache. An expiry limits the damage: after five minutes the copy is thrown away regardless.',
+      n: 'Choose the expiry by asking how long a wrong answer would be acceptable.',
+      flow: [view, look, ['cache', 'api', 'Expired', 'fail'], ...read, keep, page],
+      time: missT,
+    },
+    {
+      t: 'What if a popular copy expires?',
+      b: 'Hundreds of people are viewing the lamp when its copy expires. They all miss together and all query the database, which slows to a crawl.',
+      n: 'Let one request refresh the copy while the others wait briefly or use the old one. This rush is called a cache stampede.',
+      flow: [view, look, ['cache', 'api', 'Expired', 'fail'], ['api', 'db', 'Look up the lamp, 400 times', 'rush'], ['db', 'api', 'Lamp, $48', 'reply'], page],
+      time: [
+        ['Request', 40],
+        ['Check cache', 2],
+        ['Crowded database', 900, 1],
+        ['Build page', 20],
+        ['Reply', 40],
+      ],
+    },
+    {
+      t: 'Try it yourself',
+      b: 'Change how many visits the cache can answer, and watch the average wait.',
+      n: 'Going from 90% to 95% looks minor, but it halves the work left for the database.',
+      lab: 1,
+    },
+  ],
+};

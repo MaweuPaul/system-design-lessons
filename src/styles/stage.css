@@ -1,0 +1,17 @@
+#stage{position:relative;overflow:hidden}#stage svg:not(.icon){display:block;width:100%}
+#ctl{display:flex;align-items:center;gap:6px;padding:8px 10px 10px 20px}#cap{margin:0 auto 0 0;font-size:15px;line-height:1.4;color:var(--soft)}
+#ctl button{width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#fff}#ctl button:hover{background:var(--pick)}
+.grid{stroke:#fff;stroke-opacity:.6;fill:none}
+
+.road{stroke:#fff;stroke-width:18;stroke-linecap:round}
+.link{stroke:#8b97b5;stroke-opacity:.6;stroke-width:2.5;stroke-dasharray:5 7;stroke-linecap:round}
+.link.on{stroke:#d9480f;stroke-opacity:1;animation:flow .6s linear infinite}.link.back{animation-direction:reverse}@keyframes flow{to{stroke-dashoffset:-24}}
+.label{fill:var(--ink);font-weight:600;stroke:#e3eeff;stroke-width:6;paint-order:stroke;stroke-linejoin:round}
+.bubble rect,.bubble path{stroke:var(--card);stroke-width:2;paint-order:stroke}
+.shadow{fill:#141b2b;fill-opacity:.13;transition:fill-opacity .3s}.on .shadow,.wait .shadow{fill-opacity:.07}
+.halo{animation:halo 1s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes halo{from{transform:scale(1);opacity:.8}to{transform:scale(3);opacity:0}}
+.paused *{animation-play-state:paused!important}
+.block{cursor:pointer;outline:none}.block:hover .lift{transform:translateY(-8px)}.block:hover .label{fill:var(--accent)}.block:focus-visible .label{fill:var(--accent);text-decoration:underline}
+#tip{margin:-6px 20px 0;font-size:14px;color:var(--soft)}
+.picked .lift{transform:translateY(-12px)}.picked .label{fill:var(--accent);text-decoration:underline}
+#ctl .watch{width:auto;border-radius:23px;padding:0 18px}#ctl .watch[aria-pressed=true]{background:var(--ask);color:#fff}@media(max-width:520px){#ctl{flex-wrap:wrap}#cap{flex:1 0 100%;min-height:42px}#ctl .watch{margin-right:auto}}

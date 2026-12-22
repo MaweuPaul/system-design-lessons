@@ -1,0 +1,24 @@
+const on = p => (p ? [['New version', p]] : []);
+const A = ['door', 'a', 'Visitors', 'ask'], B = ['door', 'b', 'Visitors', 'ask'];
+
+export default {
+  id: 'release', name: 'Releasing safely', title: 'Changing the engine while driving',
+  intro: 'You have improved the shop. Now put the new version live, without closing and without everyone meeting your new bug.',
+  max: 100, unit: '%', wait: 'Visitors on the new version', foot: 'The percentages are examples.',
+  nodes: {you: ['Visitors', 'sw', 'crowd'], team: ['Developers', 'nw', 'crowd', 'developers'], door: ['Load balancer', 'c', 'turntable'], a: ['Servers A', 'ne', 'rack', 'version'], b: ['Servers B', 'se', 'rack', 'version'], db: ['Database', 'e', 'disk']},
+  links: [['you', 'door'], ['team', 'door'], ['door', 'a'], ['door', 'b'], ['a', 'db'], ['b', 'db']],
+  lab: {
+    controls: [['p', 'Visitors sent to the new version', 0, 100, 5, 10, '%'], ['bug', 'The new version has a bug', true]],
+    run: v => ({time: on(v.p), flow: [['you', 'door', 'Buy a lamp', 'rush'], ...(v.p < 100 ? [['door', 'a', `${100 - v.p}% old version`, 'ask'], ['a', 'door', 'Thank you', 'reply']] : []), ...(v.p ? [['door', 'b', `${v.p}% new version`, 'ask'], ['b', 'door', v.bug ? 'Error' : 'Thank you', v.bug ? 'fail' : 'reply']] : [])], say: v.bug ? `Of 10,000 visitors, ${(v.p * 100).toLocaleString('en')} meet the bug.` : v.p === 100 ? 'Everyone has the new version. Well done.' : 'No errors so far. Send a few more.'}),
+  },
+  steps: [
+    {t: 'Closing for five minutes', b: 'The oldest way: stop the shop, put in the new version, start again. Shoppers see an error, and if the new version is broken, the shop stays shut.', n: 'For a small internal tool this can be fine. For a busy shop, there are better ways.', flow: [['team', 'door', 'New version!', 'ask'], ['you', 'door', 'Buy a lamp', 'ask'], ['door', 'you', 'Closed', 'fail']], time: []},
+    {t: 'Let machines check first', b: 'Before anything goes live, tests run by themselves. They place orders, log in and pay with play money. If one fails, the release stops right there.', n: 'Small changes are easier to test and easier to repair. Release often, and release little.', flow: [['team', 'door', 'Tests: 212 of 213', 'fail'], ['team', 'door', 'Fixed: 213 of 213', 'ask']], time: []},
+    {t: 'A few servers at a time', b: 'Take one server out of the line, update it, check that it is healthy and put it back. Then the next one. The shop never closes.', n: 'This is a rolling update. For a while, old and new run together, so they must get along.', flow: [['team', 'door', 'Rest server B', 'ask'], A, ['a', 'door', 'I’ll take them all', 'reply'], ['door', 'b', 'New version, healthy?', 'ask'], ['b', 'door', 'Healthy', 'reply'], B], time: on(50)},
+    {t: 'Two complete sets', b: 'Servers A are live. You prepare B with the new version and test it in peace. Then the front door switches everyone to B at once. A stays ready.', n: 'This is called blue-green. If something is wrong, you switch back in moments.', flow: [['door', 'b', 'A quiet test', 'ask'], ['b', 'door', 'All fine', 'reply'], ['team', 'door', 'Switch to B', 'ask'], ['door', 'b', 'Everyone', 'rush']], time: on(100)},
+    {t: 'Try it on a few people', b: 'Send 5% of visitors to the new version and compare. Do they see more errors? Is it slower? If all is well, go to 25%, then to everyone.', n: 'This is a canary release. It finds the problems that tests did not think of.', flow: [['door', 'a', '95% of visitors', 'rush'], ['door', 'b', '5% of visitors', 'ask'], ['b', 'door', 'No more errors than A', 'reply']], time: on(5)},
+    {t: 'A switch inside the app', b: 'You can also release code that is still turned off. Later you flip a switch, first for yourself, then for a few people, then for all. If it goes wrong, flip it back.', n: 'These are feature flags. Remove old ones, or the code fills up with forgotten switches.', flow: [['team', 'door', 'New basket: only us', 'ask'], ['team', 'door', 'New basket: 10%', 'ask'], ['door', 'b', 'New basket, please', 'ask'], ['b', 'door', 'Here', 'reply']], time: on(10)},
+    {t: 'Change the database in three moves', b: 'Old and new code use the same database. So first add the new column. Then let the code write both, and copy the old data. Only when nobody uses the old column, remove it.', n: 'Expand, move, tidy up. Never rename a column in one go while the old version is still running.', flow: [['b', 'db', 'Add “full name”', 'ask'], ['b', 'db', 'Write old and new', 'ask'], ['a', 'db', 'I still read the old', 'ask'], ['db', 'a', 'No problem', 'reply'], ['b', 'db', 'Now remove the old', 'ask']], time: on(50)},
+    {t: 'Try it yourself', b: 'The new version has a bug you do not know about. Choose how many visitors to send.', n: 'You cannot avoid every bug. You can choose how many people meet it.', lab: 1},
+  ],
+};
