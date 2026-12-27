@@ -6,10 +6,10 @@ import {Box} from './iso.jsx';
 
 // The home page picture: nine machines on a grid of roads, with packages travelling between them.
 const at = (i, j) => [(i - j) * 150, (i + j) * 75];
-const MACHINES = [
+export const MACHINES = [
   ['Edge server', 'globe', 0, 0, 'edge'], ['Rate limiter', 'gate', 1, 0, 'limit'], ['Visitors', 'crowd', 0, 1, 'buy'],
   ['Database index', 'cards', 2, 0, 'index'], ['Load balancer', 'turntable', 1, 1, 'balance'], ['Browser', 'screen', 0, 2, 'login'],
-  ['Database', 'disk', 2, 1, 'copies'], ['Server', 'rack', 1, 2, 'micro'], ['Queue', 'list', 2, 2, 'stream'],
+  ['Database', 'disk', 2, 1, 'copies'], ['Server', 'rack', 1, 2, 'micro'], ['Queue', 'list', 2, 2, 'queue'],
 ];
 const ROADS = [0, 1, 2].flatMap(k => [[at(0, k), at(2, k)], [at(k, 0), at(k, 2)]]);
 const TRIPS = [
