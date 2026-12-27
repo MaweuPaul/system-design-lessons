@@ -37,7 +37,7 @@ export default function Build({cur, go, calm, onDone}) {
   const m = picked && picked !== 'users' ? KINDS[picked] : null;
 
   return <div className="build"><main>
-    <div id="intro"><div className="line"><p className="crumb">Build it yourself <span>/</span> {ex.goals ? `Exercise ${i + 1} of ${exercises.length - 1}` : 'Free play'}</p><div className="pills"><span>{ex.level}</span><span>{traffic.rps.toLocaleString('en')} requests a second</span>{ex.goals && <span>{ex.goals.length} goals</span>}</div></div><h1>{ex.title}</h1><p>{ex.story}</p></div>
+    <div id="intro"><div className="line"><p className="crumb">Build it yourself <span aria-hidden="true">/</span> {ex.goals ? `Exercise ${i + 1} of ${exercises.length - 1}` : 'Free play'}</p><div className="pills"><span>{ex.level}</span><span>{traffic.rps.toLocaleString('en')} requests a second</span>{ex.goals && <span>{ex.goals.length} goals</span>}</div></div><h1>{ex.title}</h1><p>{ex.story}</p></div>
     <section id="parts" aria-label="Machines to add"><ul>{Object.entries(KINDS).filter(([k]) => k !== 'users').map(([k, v]) => <li key={k}><button disabled={!!build.machines[k]} title={v.about} onClick={() => add(k)}><Thing kind={v.thing} /><b>{v.name}</b><small>{build.machines[k] ? 'Added' : `${v.cost} ${v.cost === 1 ? 'coin' : 'coins'}`}</small></button></li>)}</ul></section>
     <div id="stage" className="site">
       <div className="head"><p id="cap" aria-live="polite">{note || (Object.keys(build.machines).length ? 'Tap a machine, then another one, to connect them.' : 'Choose your first machine above.')}</p>

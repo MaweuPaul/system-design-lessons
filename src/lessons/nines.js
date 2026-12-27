@@ -1,0 +1,25 @@
+const MONTH = 43200, closed = (f, n = 1, c = 1) => +(MONTH * (1 - (1 - f ** c) ** n)).toFixed(1);
+const visit = ['you', 'web', 'Buy a lamp', 'ask'], thanks = ['web', 'you', 'Thank you', 'reply'];
+
+export default {
+  id: 'nines', name: 'How often it may fail', title: 'How many nines do you need?',
+  intro: '“We are open 99.9% of the time.” That sounds nearly perfect. In minutes it looks rather different.',
+  max: 500, unit: ' min', wait: 'Closed in a month', foot: 'A month here has 30 days, or 43,200 minutes. We assume that machines fail independently.',
+  nodes: {you: ['Ana', 'sw', 'screen'], web: ['Web server', 'c', 'rack'], pay: ['Card provider', 'ne', 'card'], db: ['Database', 'e', 'disk'], spare: ['Spare database', 'se', 'disk', 'spare'], power: ['Shared power', 'nw', 'switch', 'sharedfault']},
+  links: [['you', 'web'], ['web', 'pay'], ['web', 'db'], ['web', 'spare'], ['db', 'spare'], ['power', 'db'], ['power', 'spare'], ['power', 'web']],
+  lab: {
+    controls: [['away', 'Each machine is away, minutes a month', 1, 432, 1, 43, ''], ['row', 'Machines that must all work', 1, 10, 1, 3, ''], ['copies', 'Copies of each', 1, 3, 1, 1, '']],
+    run: v => { const m = closed(v.away / MONTH, v.row, v.copies), p = 100 - m / MONTH * 100, sec = MONTH * 60 * (1 - (1 - (v.away / MONTH) ** v.copies) ** v.row);
+      return {time: [['Closed', m, m > 43.2 ? 1 : 0]], flow: [visit, ['web', 'db', 'Save', v.copies > 1 ? 'fail' : 'ask'], ...(v.copies > 1 ? [['web', 'spare', 'Then you save it', 'ask'], ['spare', 'web', 'Saved', 'reply']] : [['db', 'web', 'Saved', 'reply']]), thanks], say: `Open ${p > 99.995 ? 'more than 99.99' : p.toFixed(2)}% of the time${sec < 60 ? `, closed for ${sec < 1 ? 'less than a second' : `about ${Math.round(sec)} seconds`} a month` : ''}.`}; },
+  },
+  steps: [
+    {t: 'From percent to minutes', b: 'A month has 43,200 minutes. Open 99% of the time means closed for 432 of them: more than seven hours.', n: 'Always turn the percent into minutes. Then everyone understands what is being promised.', flow: [visit, ['web', 'you', 'Closed', 'fail']], time: [['99%', 432, 1]]},
+    {t: 'Each nine costs more', b: '99.9% is 43 minutes a month. 99.99% is a little over four. In four minutes nobody can wake up and fix anything. The machines must do it by themselves.', n: 'People say “three nines” and “four nines”. Each one means ten times less time closed.', flow: [visit, ['web', 'db', 'Save', 'ask'], ['db', 'web', 'Saved', 'reply'], thanks], time: [['99.99%', 4.3]]},
+    {t: 'A chain gets weaker', b: 'The shop needs the web server, the card provider and the database. Each works 99.9% of the time. But all three must work at once, so the shop only manages 99.7%.', n: 'Multiply them: 0.999 × 0.999 × 0.999. Every machine you truly need makes it a bit worse.', flow: [visit, ['web', 'pay', 'Charge', 'ask'], ['pay', 'web', 'Paid', 'reply'], ['web', 'db', 'Save', 'fail'], ['web', 'you', 'Sorry', 'fail']], time: [['All three', closed(0.001, 3), 1]]},
+    {t: 'A spare changes everything', b: 'Now put a second database next to the first. Both would have to fail at the same moment. One in a thousand, times one in a thousand, is one in a million.', n: 'Two of 99.9% make 99.9999%, on paper. That is under three seconds a month for the database.', flow: [visit, ['web', 'db', 'Save', 'fail'], ['web', 'spare', 'Then you save it', 'ask'], ['spare', 'web', 'Saved', 'reply'], thanks], time: [['Two databases', closed(0.001, 1, 2)]]},
+    {t: 'If they really are separate', b: 'Both databases hang on the same power cable. Somebody pulls it, and both are gone. The spare was never a real spare.', n: 'Look for what they share: power, building, network, and the same new release on both at once.', flow: [['power', 'db', 'Off', 'fail'], ['power', 'spare', 'Off too', 'fail'], visit, ['web', 'you', 'Sorry', 'fail']], time: [['Shared cable', 43.2, 1]]},
+    {t: 'Somebody must notice', b: 'A spare only helps if the change is quick. Something has to see that the first one is gone and switch over. If a person does it, you lose half an hour.', n: 'This change is called failover. Practise it on a calm day, or it will not work on a bad one.', flow: [['db', 'spare', 'Copy of every change', 'reply'], ['web', 'db', 'Are you there?', 'fail'], ['web', 'spare', 'You are the main one now', 'ask'], ['spare', 'web', 'Ready', 'reply']], time: [['Notice and switch', 2]]},
+    {t: 'Need it, or like it?', b: 'The card provider is away. Must the shop close? Take the order and charge the card later. What you can do without no longer pulls you down.', n: 'So ask of every machine: what do we do without it? That is often cheaper than one more nine.', flow: [visit, ['web', 'pay', 'Charge', 'fail'], ['web', 'db', 'Charge it later', 'ask'], ['db', 'web', 'Noted', 'reply'], thanks], time: [['Web and database', closed(0.001, 2)]]},
+    {t: 'Try it yourself', b: 'Make the chain longer, then give every machine a copy.', n: 'Copies help much more than better machines. But only if they fail separately.', lab: 1},
+  ],
+};

@@ -67,17 +67,29 @@ import tcp from './tcp.js';
 import cluster from './cluster.js';
 import vector from './vector.js';
 import count from './counting.js';
+import speed from './speed.js';
+import napkin from './napkin.js';
+import grow from './grow.js';
+import transact from './transact.js';
+import live from './live.js';
+import nines from './nines.js';
+import find from './find.js';
+import allow from './allow.js';
+import test from './test.js';
+import plan from './plan.js';
+import windows from './window.js';
 
 // The learning path: [level, stage, lessons]
 export const groups = [
-  ['Beginner', 'How a shop works', [order, names, indexes, caching, queues, balancing]],
+  ['Beginner', 'How a shop works', [order, names, indexes, caching, queues, balancing, speed, grow]],
   ['Beginner', 'Bigger and tougher', [edge, copies, limits, retry, breaker]],
-  ['Beginner', 'Safe and watched', [secure, login, monitor]],
-  ['Beginner', 'Everyday skills', [api, files, containers, release]],
-  ['Intermediate', 'One app or many', [monolith, micro, split]],
-  ['Intermediate', 'More data', [databases, locks, search, ids, sharding, ring, streams]],
+  ['Beginner', 'Safe and watched', [secure, login, allow, monitor, nines]],
+  ['Beginner', 'Everyday skills', [api, live, files, containers, test, release]],
+  ['Intermediate', 'One app or many', [monolith, micro, find, split]],
+  ['Intermediate', 'More data', [databases, locks, transact, search, ids, sharding, ring, streams, windows]],
   ['Intermediate', 'Staying correct', [outbox, webhook, saga, consensus]],
   ['Intermediate', 'On a bad day', [overload, partition, backups, regions]],
+  ['Design it', 'Before you draw', [napkin, plan]],
   ['Design it', 'Put it all together', [short, chat, notify, feed, suggest, ticket, pay, video, ride, together, crawler, game]],
   ['Advanced', 'Open the box', [kafka, redis, versions, storage, tcp]],
   ['Advanced', 'Many machines, one answer', [quorum, clocks, cluster]],

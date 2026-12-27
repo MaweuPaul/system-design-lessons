@@ -39,7 +39,7 @@ export default function Lesson({place, go, calm, values, setValues, seen, closeM
   // A step has played to its end: move on when the whole lesson is playing, otherwise stop there.
   const onEnd = () => { if (whole && !last) return next(); setEnded(true); setPlaying(false); };
   const readTime = whole ? `${step.t} ${step.b} ${step.n}`.split(' ').length * 330 : 0;
-  useKeys({arrowright: () => !last && next(), arrowleft: back, r: playStep, ' ': toggle, escape: () => { closeMenu(); setMachine(null); }});
+  useKeys({arrowright: () => !last && next(), arrowleft: back, ' ': toggle, escape: () => { closeMenu(); setMachine(null); }});
 
   useEffect(() => { setMachine(null); setEnded(false); if (!calm) setPlaying(true); }, [place.id, cur]);
   useEffect(() => setWhole(false), [place.id]);
@@ -47,11 +47,11 @@ export default function Lesson({place, go, calm, values, setValues, seen, closeM
   return <>
     <div id="hero">
       <main>
-        <motion.div id="intro" key={lesson.id} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}}><div className="line"><p className="crumb">{group[0]} <span>/</span> {group[1]} <span>/</span> Lesson {index + 1} of {lessons.length}</p><div className="pills"><span><Icon name="clock" />{minutes} min</span><span>{total} steps</span></div></div><h1>{lesson.title}</h1><p>{lesson.intro} <button className="link-button" onClick={() => document.getElementById('about').scrollIntoView({behavior: calm ? 'auto' : 'smooth'})}>New to this? See what each machine does</button></p></motion.div>
+        <motion.div id="intro" key={lesson.id} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}}><div className="line"><p className="crumb">{group[0]} <span aria-hidden="true">/</span> {group[1]} <span aria-hidden="true">/</span> Lesson {index + 1} of {lessons.length}</p><div className="pills"><span><Icon name="clock" />{minutes} min</span><span>{total} steps</span></div></div><h1>{lesson.title}</h1><p>{lesson.intro} <button className="link-button" onClick={() => document.getElementById('about').scrollIntoView({behavior: calm ? 'auto' : 'smooth'})}>New to this? See what each machine does</button></p></motion.div>
         <Stage lesson={lesson} flow={step.flow} fill={fill} readTime={readTime} onEnd={onEnd} ended={ended} playing={playing && !(whole && machine)} speed={speed} calm={calm} runKey={`${lesson.id}-${cur}-${run}`} party={last && lesson.id} onPick={setMachine} picked={machine}
           top={<WaitBar id={lesson.id} label={step.w || lesson.wait} time={step.time} max={lesson.max} unit={lesson.unit} calm={calm} />}>
           <button onClick={toggle} aria-label={ended ? 'Play again' : playing ? 'Pause' : 'Play'} title={ended ? 'Play again (Space)' : playing ? 'Pause (Space)' : 'Play (Space)'}><Icon name={ended ? 'replay' : playing ? 'pause' : 'play'} /></button>
-          <div className="choice" role="group" aria-label="What to play"><button aria-pressed={!whole} onClick={playStep} title="Play this step once (R)">This step</button><button aria-pressed={whole} onClick={playAll} title="Play every step, from the first to the last">Whole lesson</button></div>
+          <div className="choice" role="group" aria-label="What to play"><button aria-pressed={!whole} onClick={playStep} title="Play this step once">This step</button><button aria-pressed={whole} onClick={playAll} title="Play every step, from the first to the last">Whole lesson</button></div>
           <button onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % 3])} aria-label={`Speed ${speed} times`} title="Speed">{speed}×</button>
         </Stage>
         <Stepper lesson={lesson} cur={cur} goTo={goTo} fill={fill} />

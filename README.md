@@ -1,6 +1,6 @@
 # System design lessons
 
-- `npm run dev` starts a live preview, `npm run build` writes a single page to `dist/index.html`.
+- `npm run dev` starts a live preview, `npm run build` makes the website in `dist`, `npm run build:single` makes one self-contained page in `dist-single`.
 
 | Folder | What is in it |
 | --- | --- |

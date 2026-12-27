@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {MotionConfig, useReducedMotion} from 'motion/react';
 import {lessons} from './lessons/index.js';
+import {exercises} from './build/exercises.js';
 import {usePlace} from './hooks/usePlace.js';
 import {useProgress} from './hooks/useProgress.js';
 import Header from './components/Header.jsx';
@@ -20,7 +21,11 @@ export default function App({saved}) {
   live.current = {place, values};
   useEffect(() => { window.claude?.hot?.snapshot?.(() => live.current); }, []);
 
+  useEffect(() => { const l = lessons.find(x => x.id === place.id); document.title = l ? `${l.steps[place.cur].t} · ${l.name}` : place.id === 'build' ? `${exercises[place.cur]?.name || 'Exercise'} · Build it yourself` : 'System design lessons'; }, [place.id, place.cur]);
+  const skip = () => { const m = document.querySelector('main, [role=main]'); m.tabIndex = -1; m.focus(); };
+
   return <MotionConfig reducedMotion="user">
+    <button className="skip" onClick={skip}>Skip to the lesson</button>
     <Header lesson={lessons.find(l => l.id === place.id)} inside={place.id !== 'home'} seen={seen} open={menu} setOpen={setMenu} />
     {place.id === 'home' ? <Home seen={seen} built={built} go={go} calm={calm} /> : <div className="shell"><Sidebar place={place} seen={seen} built={built} /><div className="content">
       {place.id === 'build' ? <Build cur={place.cur} go={go} calm={calm} onDone={onDone} /> : <Lesson place={place} go={go} calm={calm} values={values} setValues={setValues} seen={seen} closeMenu={() => setMenu(false)} />}

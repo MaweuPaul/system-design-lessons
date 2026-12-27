@@ -15,6 +15,7 @@ export default function Header({lesson, inside, seen, open, setOpen}) {
     </div>
     <AnimatePresence>
       {open && <motion.nav id="menu" aria-label="Lessons" initial={{height: 0, opacity: 0}} animate={{height: 'auto', opacity: 1}} exit={{height: 0, opacity: 0}} transition={{duration: 0.28, ease: 'easeOut'}}>
+        <Search onVisit={() => setOpen(false)} />
         <div className="groups">
           {groups.map(([level, name, list]) => <section key={name}><small>{level}</small><h2>{name}</h2>
             {list.map(l => { const n = Math.min(seen[l.id] || 0, l.steps.length), total = l.steps.length;

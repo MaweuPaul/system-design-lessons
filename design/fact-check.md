@@ -68,8 +68,20 @@
 | Kubernetes control loops, filtering and scoring, liveness and readiness, 5 minutes before moving pods from a silent machine | [controllers](https://kubernetes.io/docs/concepts/architecture/controller/), [scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/), [nodes](https://kubernetes.io/docs/concepts/architecture/nodes/), [probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/) |
 | Embeddings place similar things close together; exact search is always right, an index trades some recall for speed; HNSW has levels | [Google](https://developers.google.com/machine-learning/crash-course/embeddings), [pgvector](https://github.com/pgvector/pgvector), [HNSW](https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world) |
 | HyperLogLog in Redis: at most 12 KB, typical error 0.81%, can be merged; count-min never says too little | [Redis](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/), [Wikipedia](https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch), [Google Cloud](https://docs.cloud.google.com/bigquery/docs/sketches) |
+| Latency is the delay for one, throughput the amount; Little's law: number inside = arrivals × time | [AWS](https://aws.amazon.com/compare/the-difference-between-throughput-and-latency/), [Wikipedia](https://en.wikipedia.org/wiki/Little%27s_law) |
+| Memory 100 ns, trip inside a datacenter 0.5 ms | [the list](https://gist.github.com/jboner/2841832) |
+| Scaling up often needs a pause, scaling out does not; servers should be stateless | [Microsoft](https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling), [Twelve-Factor](https://12factor.net/processes) |
+| Transactions are all-or-nothing; read committed is PostgreSQL's default and two reads may differ; stricter levels need retries | [PostgreSQL](https://www.postgresql.org/docs/current/transaction-iso.html) |
+| Server-sent events, WebSockets in both directions, long polling | [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), [RFC 6202](https://www.rfc-editor.org/rfc/rfc6202.html) |
+| 99.9% is 43.2 minutes and 99.99% is 4.32 minutes in 30 days; chains multiply; two independent copies of 99.9% give 99.9999% | [Google](https://sre.google/sre-book/availability-table/), [AWS](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html) |
+| Callers ask a registry; Kubernetes gives a service one address and keeps the list of pods current | [microservices.io](https://microservices.io/patterns/client-side-discovery.html), [Kubernetes](https://kubernetes.io/docs/concepts/services-networking/service/) |
+| Broken access control is number one in the 2025 OWASP Top 10; check every request; least privilege; OAuth passes have a scope and a lifetime | [OWASP](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/), [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) |
+| Many small tests, very few long ones; almost 16% of Google's tests had some flakiness (2016) | [Fowler's site](https://martinfowler.com/articles/practical-test-pyramid.html), [Google](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html) |
+| Is it possible, can we do better, is it feasible, is it resilient | [Google SRE](https://sre.google/workbook/non-abstract-design/) |
+| Event time and processing time, watermarks, fixed, sliding and session windows | [Flink](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/), [Beam](https://beam.apache.org/documentation/programming-guide/#windowing) |
 
 ## Worked out by calculation
+- 10 million pages a day is 116 a second. 100,000 photos of 2 MB a day is 200 GB a day and 73 TB a year.
 - 10,000 GB at 100 MB a second takes 100,000 seconds, nearly 28 hours.
 - Copying back 500 GB at 100 MB a second takes about 83 minutes.
 - 62^7 is 3.52 trillion codes: 965 years at 10 million a day. 62^6 lasts 15.6 years.

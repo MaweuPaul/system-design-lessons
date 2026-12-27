@@ -1,0 +1,27 @@
+const both = (a, b, bad) => [['Savings', a], ['Spending', b, bad]];
+const begin = ['app', 'tx', 'Start', 'ask'], take = ['tx', 'a', 'Take 50', 'ask'], give = ['tx', 'b', 'Add 50', 'ask'], done = ['tx', 'app', 'Both done', 'reply'];
+
+export default {
+  id: 'transact', name: 'All or nothing', title: 'Two changes that belong together',
+  intro: 'Ana moves 50 euros from her savings to her spending money. That is two changes. What if the power goes out between them?',
+  max: 250, unit: ' €', wait: 'All of Ana’s money', foot: 'Example: Ana starts with 100 € in each account.',
+  nodes: {you: ['Ana', 'sw', 'screen'], app: ['Bank server', 'c', 'rack'], tx: ['Transaction', 'ne', 'padlock', 'together'], a: ['Savings', 'nw', 'vault', 'account'], b: ['Spending', 'e', 'vault', 'account'], other: ['Yearly report', 'se', 'cards', 'report']},
+  links: [['you', 'app'], ['app', 'tx'], ['tx', 'a'], ['tx', 'b'], ['app', 'a'], ['app', 'b'], ['other', 'b'], ['other', 'a']],
+  lab: {
+    controls: [['sum', 'Move', 10, 150, 10, 50, '€'], ['crash', 'Power goes out in the middle', true], ['tx', 'Use a transaction', false]],
+    run: v => { const low = v.sum > 100, half = !v.tx && (v.crash || low);
+      if (v.tx) return {time: v.crash || low ? both(100, 100) : both(100 - v.sum, 100 + v.sum), flow: v.crash || low ? [begin, ['tx', 'a', `Take ${v.sum}`, 'ask'], ['tx', 'app', 'Undo everything', 'fail']] : [begin, ['tx', 'a', `Take ${v.sum}`, 'ask'], ['tx', 'b', `Add ${v.sum}`, 'ask'], done], say: low ? 'There is not enough in savings, so nothing changes.' : v.crash ? 'The first change is undone. All 200 € are still there.' : `${v.sum} € moved, and still 200 € in total.`};
+      return {time: low ? both(100, v.crash ? 100 : 100 + v.sum, v.crash ? 0 : 1) : both(100 - v.sum, half ? 100 : 100 + v.sum, half ? 1 : 0), flow: low ? [['app', 'a', `Take ${v.sum}`, 'ask'], ['a', 'app', 'Not enough', 'fail'], ...(v.crash ? [] : [['app', 'b', `Add ${v.sum}`, 'slow']])] : [['app', 'a', `Take ${v.sum}`, 'ask'], ['app', 'b', v.crash ? 'Lost' : `Add ${v.sum}`, v.crash ? 'fail' : 'ask']],
+        say: low ? (v.crash ? 'Savings said no, and the power went before the second change. Lucky.' : `Savings said no, but the second change happened anyway. ${v.sum} € came from nowhere.`) : v.crash ? `${v.sum} € have vanished.` : 'It worked this time. Nothing went wrong in between.'}; },
+  },
+  steps: [
+    {t: 'Two steps for one wish', b: 'Take 50 from savings. Add 50 to spending. To Ana it is one thing. To the database it is two separate changes.', n: 'Look for wishes like this everywhere: an order and its stock, a ticket and its seat.', flow: [['you', 'app', 'Move 50', 'ask'], ['app', 'a', 'Take 50', 'ask'], ['app', 'b', 'Add 50', 'ask'], ['app', 'you', 'Done', 'reply']], time: both(50, 150)},
+    {t: 'The power goes out', b: 'The 50 have left savings. Before they reach spending, the server stops. Ana now has 150 instead of 200.', n: 'It happens rarely. With a million payments a day, rarely is every day.', flow: [['you', 'app', 'Move 50', 'ask'], ['app', 'a', 'Take 50', 'ask'], ['app', 'b', 'Lost', 'fail']], time: both(50, 100, 1)},
+    {t: 'Tie them together', b: 'Tell the database: these two belong together. Now it does both, or neither. If anything breaks, it puts the 50 back. This is called a transaction.', n: 'The word for “all or nothing” is atomic. You cannot cut it in half.', flow: [begin, take, ['tx', 'b', 'Lost', 'fail'], ['tx', 'a', 'Put 50 back', 'reply'], ['tx', 'app', 'Nothing changed', 'reply']], time: both(100, 100)},
+    {t: 'Done means done', b: 'The database writes the change to its diary on disk before it says “done”. If the power goes out one second later, the change is still there.', n: 'This promise is called durability. It is why the diary comes first.', flow: [['you', 'app', 'Move 50', 'ask'], begin, take, give, done, ['app', 'you', 'Safe', 'reply']], time: both(50, 150)},
+    {t: 'Nobody sees the middle', b: 'A report adds up all accounts while the 50 are on their way. It must not count them as missing. So others see the change only when it is complete.', n: 'This is called isolation. Reading somebody’s half-finished work is a dirty read.', flow: [begin, take, ['other', 'a', 'How much?', 'ask'], ['a', 'other', 'Still 100', 'reply'], give, done], time: both(100, 100)},
+    {t: 'But asking twice is tricky', b: 'The report reads savings: 100. A moment later the move is finished, and it reads spending: 150. Together that makes 250. Each number was right, the sum is not.', n: 'PostgreSQL, a popular database, allows this unless you ask for more. Its first setting is called read committed.', flow: [['other', 'a', 'Savings?', 'ask'], ['a', 'other', '100', 'reply'], begin, take, give, done, ['other', 'b', 'Spending?', 'ask'], ['b', 'other', '150', 'slow']], time: both(100, 150, 1)},
+    {t: 'Ask for a stricter promise', b: 'The strictest setting acts as if everyone went one after the other. If two changes get in each other’s way, one of them is stopped and has to start again.', n: 'It is called serializable. Be ready to try again when it says no. And keep transactions short.', flow: [begin, take, ['tx', 'app', 'Please start again', 'fail'], begin, take, give, done], time: both(50, 150)},
+    {t: 'Try it yourself', b: 'Turn the power off in the middle, with and without a transaction. Then move more than Ana has.', n: 'Watch the total. It should be 200, whatever happens.', lab: 1},
+  ],
+};

@@ -1,0 +1,26 @@
+const may = (n, bad) => [['Things', n, bad]];
+const see = ['you', 'srv', 'Show order 1042', 'ask'], db = [['srv', 'db', 'Order 1042', 'ask'], ['db', 'srv', 'Here', 'reply']];
+
+export default {
+  id: 'allow', name: 'What you may do', title: 'I know who you are. But are you allowed?',
+  intro: 'Ana has logged in, so the shop knows who she is. That does not mean she may open every door.',
+  max: 12, unit: '', wait: 'Things this person may do', foot: 'Example: the shop has twelve things a person could be allowed to do.',
+  nodes: {you: ['Ana, a customer', 'sw', 'screen'], srv: ['Shop server', 'c', 'rack'], rule: ['Rule book', 'ne', 'book', 'rulebook'], db: ['Orders', 'e', 'disk'], staff: ['Ben, at the help desk', 'nw', 'crowd', 'developers'], app: ['Photo printing app', 'se', 'rack', 'service']},
+  links: [['you', 'srv'], ['srv', 'rule'], ['srv', 'db'], ['staff', 'srv'], ['app', 'srv'], ['you', 'app']],
+  lab: {
+    controls: [['own', 'It is her own order', true], ['staff', 'She works at the help desk', false], ['check', 'The server checks every request', true]],
+    run: v => { const ok = v.own || v.staff, n = v.check ? (v.staff ? 4 : 2) : 12;
+      return {time: may(n, v.check ? 0 : 1), flow: v.check ? [see, ['srv', 'rule', 'May she?', 'ask'], ['rule', 'srv', ok ? 'Yes' : 'No', ok ? 'reply' : 'fail'], ...(ok ? [...db, ['srv', 'you', 'Order 1042', 'reply']] : [['srv', 'you', 'Not found', 'fail']])] : [see, ...db, ['srv', 'you', 'Order 1042', ok ? 'reply' : 'slow']],
+        say: !v.check ? (ok ? 'It looks fine, but only by luck. Nobody checked.' : 'She is reading a stranger’s order. Nobody checked.') : v.own ? 'Yes: it is her own order.' : v.staff ? 'Yes: the help desk may look at orders.' : 'No: it is somebody else’s order.'}; },
+  },
+  steps: [
+    {t: 'Two different questions', b: 'Who are you? That is logging in. What may you do? That comes after it, and again for every click. The words sound alike: authentication, then authorization.', n: 'A hotel checks your passport once. Your key card is checked at every door.', flow: [['you', 'srv', 'I am Ana', 'ask'], ['srv', 'you', 'Welcome', 'reply'], see, ['srv', 'rule', 'May Ana?', 'ask'], ['rule', 'srv', 'Yes', 'reply']], time: may(2)},
+    {t: 'Change one digit', b: 'Ana’s order is at /orders/1042. She changes it to 1043 and sees the address of a stranger. The server knew who she was, but never asked whose order it is.', n: 'Mistakes like this are number one on the OWASP list of web security risks.', flow: [['you', 'srv', 'Show order 1043', 'ask'], ['srv', 'db', 'Order 1043', 'ask'], ['db', 'srv', 'Here', 'reply'], ['srv', 'you', 'A stranger’s order', 'slow']], time: may(12, 1)},
+    {t: 'Hiding a button is no lock', b: 'The page does not show Ana the button “Give money back”. But anyone can send that request without the button. The check has to be on the server, every time.', n: 'What happens in the browser is only for comfort. The server decides.', flow: [['you', 'srv', 'Give me 500 back', 'ask'], ['srv', 'rule', 'May Ana?', 'ask'], ['rule', 'srv', 'No', 'fail'], ['srv', 'you', 'Not allowed', 'fail']], time: may(2)},
+    {t: 'Give people a role', b: 'Making a list for each of 500 people is hopeless. So give them roles: customer, help desk, manager. The rules belong to the role. Ben changes jobs? Change his role.', n: 'This is role-based access control, or RBAC. Keep the number of roles small.', flow: [['staff', 'srv', 'Show order 1042', 'ask'], ['srv', 'rule', 'May the help desk?', 'ask'], ['rule', 'srv', 'Yes', 'reply'], ...db, ['srv', 'staff', 'Order 1042', 'reply']], time: may(4)},
+    {t: 'A role is not enough', b: 'Every customer may see orders. But only their own. So the rule also looks at the order itself: does it belong to the person asking?', n: 'Ask the database for “order 1042 of Ana”. If it is not hers, there is simply nothing to find.', flow: [see, ['srv', 'rule', 'Customer, own order?', 'ask'], ['rule', 'srv', 'Yes, it is hers', 'reply'], ['srv', 'you', 'Order 1042', 'reply']], time: may(2)},
+    {t: 'No, unless it says yes', b: 'Somebody adds a new page and forgets the rule. If the usual answer is yes, it is open to all. If the usual answer is no, somebody complains, and you fix it.', n: 'And give everyone only what they need today. It is called least privilege.', flow: [['staff', 'srv', 'Open the new page', 'ask'], ['srv', 'rule', 'May the help desk?', 'ask'], ['rule', 'srv', 'No rule, so no', 'fail'], ['srv', 'staff', 'Not allowed', 'fail']], time: may(4)},
+    {t: 'Lend a key, not the house', b: 'A printing app wants Ana’s photos. She does not give it her password. She agrees, and the app gets a pass: only photos, only reading, only for a while.', n: 'This is OAuth. You have used it on every page that asks “Allow this app to…?”', flow: [['you', 'srv', 'Yes, only my photos', 'ask'], ['srv', 'app', 'A pass for one hour', 'reply'], ['app', 'srv', 'Photos, please', 'ask'], ['srv', 'app', 'Photos', 'reply'], ['app', 'srv', 'Her orders?', 'ask'], ['srv', 'app', 'Not on your pass', 'fail']], time: may(1)},
+    {t: 'Try it yourself', b: 'Is it her order? Does she work here? And does anybody check?', n: 'Switch the check off while it is not her order. This is what the bug looks like.', lab: 1},
+  ],
+};

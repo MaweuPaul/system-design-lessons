@@ -2,6 +2,19 @@
  boxes: 'key Label; key Label'   the first two stand left and middle, the rest on the right
  acts:  'a>b Text' sends a message, '*a' lights a box up, '!a' breaks it, 'a=Text' writes under it */
 export const inside = {
+  bigserver: ['v Visitors; b Big server; s Small one', ['s>b The same program', 'v>b 400 a second; b>v All served', '!b; b=No spare; v>b Hello?']],
+  spare: ['s Server; m First; p Spare', ['s>m Save; m>p Copy', '!m; s>m Hello?; m=Silent', 's>p Save; p>s Saved; *p']],
+  sharedfault: ['c Cable; a First; b Spare', ['c>a Power; *a; *b', 'c>a Power; c>b Power', '!c; !a; !b; b=Gone too']],
+  registry: ['s Stock; r The list; w Web shop', ['s>r I am at 10.0.0.4; r=stock: 10.0.0.4', 's>r Still here; s>r Still here', 'w>r Where is stock?; r>w 10.0.0.4']],
+  rulebook: ['s Server; r Rule book; o Order', ['s>r May Ana?', 'r>o Whose is it?; o>r Ana’s', '!s; r>s No rule, so no']],
+  checks: ['d You; c Checker; l Live shop', ['d>c My change; *c', '*c; c=Quick ones first', 'c>l You may go; *l']],
+  smallcheck: ['t Check; p One piece; r Report', ['t>p 2 lamps at 20', 'p>t 40; t=40 is right', 'p>r Basket: wrong sum; *r']],
+  window: ['t Tills; w 12:00; b Board', ['t>w 12:00:14; t>w 12:00:51; w=2 orders', 't>w 12:00:40, late; w=3 orders', 'w>b 12:00 had 3; *b']],
+  together: ['a App; t Transaction; s Savings; p Spending', ['a>t Start; t>s Take 50; t>p Add 50', 's=Still 100; p=Still 100', 't>a All saved; *s; *p']],
+  estimate: ['y You; n Napkin; r Result', ['y>n 10 million pages', 'n=÷ 86,400; *n', 'n>r 3 × 116 = 348; *r']],
+  drawing: ['y You; d Drawing; w Web; b Database', ['y>d Sell seats', 'd>w One; d>b One', 'd>w Seat 12; w>b Free?']],
+  zoom: ['y You; s Seat shop; t Table', ['y>s Open this one; *s', 's>t One row a seat', 's>t Only if free; *t']],
+  client: ['y You; t Theatre; n Your notes', ['y>t What must it do?; t>y Sell seats', 'y>t How many people?; t>y 50,000', 't>n Never sell twice; *n']],
   screen: ['b Browser; n Address book; s Site', ['b>n Where is shop.com?; n>b At 203.0.113.7', 'b>s Hello, securely; s>b Agreed; b>s Lamp page?', 's>b The page; b>s Photos?; s>b Photos; *b']],
   crowd: ['p People; s Server; r Results', ['p>s Page?; p>s Basket?; p>s Search?', 'p>s Request; p>s Request; p>s Request; p>s Request; s=A busy moment', '*s; s=Size for this; s>r Everyone served']],
   rack: ['v Visitor; s Server; d Database; o Other service', ['v>s Buy 1 lamp; *s; s=Is this valid?', 's>d Price?; s>o In stock?; d>s $48; o>s Yes', '*s; s=Build answer; s>v Thank you']],

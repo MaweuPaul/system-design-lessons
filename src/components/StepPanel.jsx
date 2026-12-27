@@ -16,6 +16,6 @@ export default function StepPanel({id, step, cur, total, dir, nextLabel, back, n
       </AnimatePresence>
     </div>
     <nav aria-label="Steps"><button disabled={!cur} onClick={back}>Back</button><button id="next" onClick={next}><span>{nextLabel}</span><Icon name="next" /></button></nav>
-    <small className="hint">Arrow keys change step, R plays the step again, Space pauses.</small>
+    <small className="hint">Arrow keys change step. Space pauses, or plays again.</small>
   </section>;
 }

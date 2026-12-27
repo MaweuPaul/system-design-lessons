@@ -2,6 +2,72 @@
  what: what the system does   parts: node key -> what that machine is for
  words: [term, meaning]       sources: [title, publisher, what it is good for, address] */
 export const guides = {
+  speed: {
+    what: "Two numbers describe how fast a system is: how long one person waits, and how many people it can serve. Think of a road. The speed limit is one thing, the number of lanes is another.",
+    parts: {"you":"Feels how long one order takes.","all":"Need many orders done at once.","srv":"Does the work, with one or more workers.","line":"Where orders wait when there are too many.","db":"Saves each order."},
+    words: [["Latency","How long one request takes."],["Throughput","How many requests are done each second."],["Batching","Doing many small jobs in one go."],["Little’s law","Number inside = arrivals each second × seconds each one stays."]],
+    sources: [["Throughput and latency","AWS","The two numbers side by side.","https://aws.amazon.com/compare/the-difference-between-throughput-and-latency/"],["Little’s law","Wikipedia","The short rule behind every waiting line.","https://en.wikipedia.org/wiki/Little%27s_law"]],
+  },
+  napkin: {
+    what: "This is the habit of doing rough sums before building. It is like asking how many guests will come before you buy the food: you need no exact number, but ten or a thousand makes a difference.",
+    parts: {"you":"Guesses, and writes the guesses down.","nap":"Three or four lines of arithmetic.","all":"How many, how often, and when?","web":"How many of them do we need?","store":"How much will it hold in a year?","mem":"Much quicker than anything far away."},
+    words: [["Average","All visits of a day, spread out evenly."],["Peak","The busiest moment. Plan for this one."],["Nanosecond","A billionth of a second."],["Terabyte (TB)","A thousand gigabytes."]],
+    sources: [["Numbers worth knowing","GitHub","The famous list of how long things take in a computer.","https://gist.github.com/jboner/2841832"],["Design with real numbers","Google SRE","A long example: a design, then the sums, then a better design.","https://sre.google/workbook/non-abstract-design/"]],
+  },
+  grow: {
+    what: "There are two ways to make a busy system stronger. It is like moving house or building on: a bigger van, or more vans. More vans carry on when one breaks, but somebody has to share out the boxes.",
+    parts: {"all":"More of them every month.","lb":"Shares visitors between the servers.","a":"A normal server.","b":"Another one, just the same.","big":"Four times as strong, and four times as alone.","mem":"Keeps the baskets, so servers need not."},
+    words: [["Scaling up (vertical)","A stronger machine in place of the old one."],["Scaling out (horizontal)","More machines side by side."],["Stateless","A server that remembers nothing between two requests."],["Stateful","A server that keeps something only it knows."]],
+    sources: [["Autoscaling","Microsoft Learn","Up and down, out and in, with the good and bad sides.","https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"],["Processes","The Twelve-Factor App","One page on why servers should remember nothing.","https://12factor.net/processes"]],
+  },
+  transact: {
+    what: "A transaction ties several changes together. It is like swapping cards with a friend: both let go at the same moment, or nobody does.",
+    parts: {"you":"Has one wish: move 50 euros.","app":"Turns the wish into changes.","tx":"Makes sure that all of them happen, or none.","a":"Loses 50.","b":"Gains 50.","other":"Reads while others write."},
+    words: [["Transaction","Several changes that count as one."],["Atomic","All of it, or nothing."],["Isolation","You do not see the unfinished work of others."],["Durability","What is saved stays saved, even if the power goes out."],["Serializable","As if everyone had gone one after the other."]],
+    sources: [["Transactions","PostgreSQL","A short lesson with the same bank example.","https://www.postgresql.org/docs/current/tutorial-transactions.html"],["Transaction isolation","PostgreSQL","What others may see, setting by setting. A step up in difficulty.","https://www.postgresql.org/docs/current/transaction-iso.html"]],
+  },
+  live: {
+    what: "These are the ways a server can bring news to a page. Think of waiting for a friend: you can ring every five minutes, stay on the phone, or be called when there is something to say.",
+    parts: {"you":"Shows where the parcel is.","srv":"Keeps a line open to every page.","van":"Sends its position.","pals":"Thousands of others with the same page.","chan":"Passes news to all live servers.","two":"Holds the lines of other visitors."},
+    words: [["Polling","Asking again and again."],["Long polling","Asking once. The answer comes when there is news."],["Server-sent events","One answer that stays open. Only the server speaks."],["WebSocket","An open line on which both sides speak."]],
+    sources: [["Server-sent events","MDN","With small examples to try.","https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"],["WebSockets","MDN","The line for both directions.","https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"],["Long polling","RFC 6202","What goes well and what goes wrong. For the curious.","https://www.rfc-editor.org/rfc/rfc6202.html"]],
+  },
+  nines: {
+    what: "This is how people measure how reliable a system is, and how they improve it. It is like a rope: a chain breaks at one weak link, but two ropes side by side both have to break.",
+    parts: {"you":"Wants to buy at any hour.","web":"Needs all the others.","pay":"An outside company. It has bad days too.","db":"Without it, no order.","spare":"Ready when the first one fails.","power":"One cable that both databases use."},
+    words: [["Availability","The share of time in which it works."],["Three nines","99.9%. Closed for about 43 minutes a month."],["Redundancy","Having more than you need, in case one fails."],["Failover","Moving the work to the spare."],["Single point of failure","One thing that stops everything when it breaks."]],
+    sources: [["Availability table","Google SRE","Every percentage as hours, minutes and seconds.","https://sre.google/sre-book/availability-table/"],["Availability","AWS","The sums for chains and for copies.","https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html"],["Make all things redundant","Microsoft Learn","Part of a short list of good habits.","https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/"]],
+  },
+  find: {
+    what: "Service discovery is how programs find each other when addresses keep changing. It is like asking at the reception which room a meeting is in today.",
+    parts: {"web":"Needs an answer from the stock service.","reg":"Knows who is running, and where.","a":"One copy of the stock service.","b":"Another copy.","c":"Started a minute ago.","door":"One steady address in front of all copies."},
+    words: [["Service discovery","Finding out where a service runs right now."],["Registry","The list of running copies and their addresses."],["Heartbeat","A regular “I am still here”."],["Health check","Asking a machine whether it is well."]],
+    sources: [["Client-side discovery","microservices.io","The caller asks the list. Good and bad sides.","https://microservices.io/patterns/client-side-discovery.html"],["Service","Kubernetes","One steady address in front of copies that come and go.","https://kubernetes.io/docs/concepts/services-networking/service/"],["Service discovery","HashiCorp Consul","How a real registry is used.","https://developer.hashicorp.com/consul/docs/use-case/service-discovery"]],
+  },
+  allow: {
+    what: "Authorization decides what somebody may do after they have logged in. In a hotel, reception checks who you are, and the lock on each door checks where you may go.",
+    parts: {"you":"May see her own orders.","srv":"Must ask before it answers.","rule":"Knows who may do what.","db":"Holds everyone’s orders.","staff":"May see more, because of his job.","app":"Another company’s program, with a small pass."},
+    words: [["Authentication","Finding out who somebody is."],["Authorization","Deciding what they may do."],["Role","A set of rules for a job, such as help desk."],["Least privilege","Only what you need, nothing more."],["OAuth","Lets an app in with a limited pass, not your password."]],
+    sources: [["Authorization cheat sheet","OWASP","The most important rules on one page.","https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"],["Broken access control","OWASP Top 10","Number one on the list, with examples.","https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/"],["OAuth 2.0","RFC 6749","The full rules. Read the first pages only.","https://www.rfc-editor.org/rfc/rfc6749.html"]],
+  },
+  test: {
+    what: "Automatic tests are small programs that check your program. They are like the checks before a plane takes off: the same list every time, however often you have flown.",
+    parts: {"dev":"Changes one line.","ci":"Runs every check, for every change.","unit":"One piece alone, in milliseconds.","part":"Do the pieces fit together?","full":"Clicks through like a customer.","live":"Gets only what has passed."},
+    words: [["Unit test","Checks one small piece alone."],["Integration test","Checks that pieces work together."],["End-to-end test","Walks through the whole system like a user."],["Flaky","Sometimes passes, sometimes fails, with the same code."],["Continuous integration (CI)","Every change is checked by a machine, often."]],
+    sources: [["The practical test pyramid","Martin Fowler’s site","Many small, few long, with examples.","https://martinfowler.com/articles/practical-test-pyramid.html"],["Flaky tests at Google","Google Testing Blog","Even they have them. From 2016.","https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html"],["Continuous integration","GitHub Docs","What it is, and how to begin.","https://docs.github.com/en/actions/get-started/continuous-integration"]],
+  },
+  plan: {
+    what: "This is a way to get from a wish to a drawing without getting lost. It is like planning a house: who will live there, how many rooms, then the walls, and only then the door handles.",
+    parts: {"ask":"Knows what it is for.","pen":"A few boxes and arrows.","web":"Shows plays and sells seats.","db":"Remembers which seats are sold.","q":"Holds the emails that can wait.","in":"The details of the part that matters most."},
+    words: [["Requirement","Something it must do, or how well it must do it."],["High-level design","The whole system from above: boxes and arrows."],["Low-level design","The inside of one box: tables, rules, questions."],["Trade-off","You gain one thing and give up another."]],
+    sources: [["Design with real numbers","Google SRE","The four questions, on a real example.","https://sre.google/workbook/non-abstract-design/"],["Ten design principles","Microsoft Learn","Good habits, one short page each.","https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/"],["The C4 model","Simon Brown","Four levels of zoom for your drawings.","https://c4model.com/"]],
+  },
+  window: {
+    what: "This is how you add things up when they never stop coming. It is like counting cars on a road: you write down a number for every minute, not one number at the end of time.",
+    parts: {"shops":"Send every sale at once.","train":"Sends its sales when the tunnel is over.","pipe":"Has one box for each minute.","log":"Keeps every order, in case you need it again.","board":"Shows the sums.","night":"Adds up the whole day, once."},
+    words: [["Batch processing","Collect everything first, then work through it."],["Stream processing","Work on each piece as it arrives."],["Window","A piece of time that gets its own sum."],["Event time","When it happened, not when it arrived."],["Watermark","“I think I have everything up to here.”"]],
+    sources: [["Timely stream processing","Apache Flink","The two clocks, windows and watermarks.","https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/"],["Windowing","Apache Beam","Fixed, sliding and session windows with pictures.","https://beam.apache.org/documentation/programming-guide/#windowing"]],
+  },
   buy: {
     what: 'This is the part of an online shop that turns a click into an order. It works a bit like a restaurant: the waiter takes your order, checks the kitchen has the ingredients, takes payment, and leaves the washing-up for later.',
     parts: {you: 'The web page in front of you. It sends your order and shows the answer.', api: 'The coordinator. It asks every other machine for its piece and makes the decisions.', card: 'An outside company that asks your bank for the money.', db: 'The shop’s memory: products, stock and orders.', q: 'A to-do list for jobs that can wait a little.', mail: 'Works through the to-do list and sends the emails.'},

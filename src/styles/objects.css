@@ -1,8 +1,8 @@
 /* What the objects do while idle, and while a message is leaving or reaching them. */
-.lift{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}.on .lift,.wait .lift{transform:translateY(-8px)}
+.lift{transition:transform .35s cubic-bezier(.22,1,.36,1)}.on .lift,.wait .lift{transform:translateY(-8px)}
 .wait .lift{animation:strain .5s ease-in-out infinite alternate}@keyframes strain{from{transform:translateY(-8px)}to{transform:translateY(-3px)}}
 .fail .lift{animation:shake .4s linear 2}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.unit,.index,.card{transition:transform .4s cubic-bezier(.3,1.8,.5,1)}
+.unit,.index,.card{transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .on .u1,.wait .u1{transform:translateY(-5px)}.on .u2,.wait .u2{transform:translateY(-10px)}
 .led{animation:led 1.5s steps(2,jump-none) infinite}.on .led{animation-duration:.45s}.wait .led{animation-duration:.18s}@keyframes led{from{opacity:1}to{opacity:.2}}
 .type{animation:type 3.2s ease-out infinite;transform-box:fill-box;transform-origin:left}@keyframes type{0%{transform:scaleX(0)}30%,90%{transform:none}100%{transform:scaleX(0)}}
@@ -16,7 +16,7 @@
 .turn{animation:turn 5s linear infinite}.on .turn{animation-duration:1.4s}@keyframes turn{to{transform:rotate(360deg)}}
 .spin{animation:spin 4s linear infinite}@keyframes spin{from{transform:scaleX(1)}50%{transform:scaleX(0)}to{transform:scaleX(-1)}}
 .pin{animation:glow 1s infinite}
-.arm,.lever{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.on .arm{transform:rotate(-68deg)}.wait .arm{transform:rotate(-20deg)}
+.arm,.lever{transition:transform .4s cubic-bezier(.22,1,.36,1)}.on .arm{transform:rotate(-68deg)}.wait .arm{transform:rotate(-20deg)}
 .lever{transform:rotate(24deg)}.fail .lever{transform:rotate(-34deg)}
 .stop{opacity:.25}.fail .stop{opacity:1}.fail .pass{opacity:.2}
 .on .i2,.wait .i2{transform:translateY(-15px)}.on .i1,.on .i3{transform:translateY(-4px)}
