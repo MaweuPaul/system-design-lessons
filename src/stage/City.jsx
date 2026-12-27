@@ -20,9 +20,9 @@ const PAINT = [['var(--ask)', 'var(--ask2)', 'var(--ask3)'], ['var(--reply)', 'v
 export default function City({calm, go}) {
   const [still, setStill] = useState(false);
   return <div className="city-box"><svg className="city" viewBox="-385 -92 770 480" role="group" aria-label="A map of machines. Each one opens a lesson.">
-    {ROADS.map(([a, b]) => <g key={a + '-' + b}><path className="road" d={`M${a}L${b}`} /><path className="link" d={`M${a}L${b}`} /></g>)}
+    {ROADS.map(([a, b]) => <g key={a + '-' + b}><path className="link" d={`M${a}L${b}`} /></g>)}
     {!calm && !still && TRIPS.map((trip, i) => { const stops = trip.map(s => at(...s)), hops = trip.length - 1;
       return <motion.g key={i} initial={{x: stops[0][0], y: stops[0][1]}} animate={{x: stops.map(s => s[0]), y: stops.map(s => s[1])}} transition={{duration: hops * 1.7, delay: i * 0.6, repeat: Infinity, repeatType: 'reverse', repeatDelay: 0.5, ease: 'easeInOut'}}><Box w={18} d={18} h={16} c={PAINT[i % 3]} /></motion.g>; })}
-    {MACHINES.map(([label, kind, i, j, lesson], n) => <Block key={label} node={[label, '', kind]} at={at(i, j)} order={n} state="" onPick={() => go(lesson, 0)} />)}
+    {MACHINES.map(([label, kind, i, j, lesson], n) => <Block bare key={label} node={[label, '', kind]} at={at(i, j)} order={n} state="" onPick={() => go(lesson, 0)} />)}
   </svg>{!calm && <button onClick={() => setStill(!still)}><Icon name={still ? 'play' : 'pause'} />{still ? 'Move' : 'Pause'}</button>}</div>;
 }

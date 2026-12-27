@@ -58,8 +58,10 @@ export default function Stage({lesson, flow, playing, speed, runKey, calm, party
     if (i !== at.hop || landed !== at.landed) setAt({hop: i, landed});
   });
 
+  const busy = new Set(flow.flatMap(f => [f[0], f[1]]));
   const state = k => {
     if (!now) return '';
+    if (!busy.has(k)) return 'rest';
     if (k === now[1]) return now[3] === 'slow' || now[3] === 'rush' ? 'wait' : now[3] === 'fail' && at.landed ? 'fail' : 'on';
     return k === now[0] ? (now[3] === 'fail' ? 'fail' : 'on') : '';
   };
